@@ -11,7 +11,9 @@
         ogType: 'product',                      // за замовчуванням 'website'
         styles: ['/css/catalog-page.css'],      // CSS сторінки (після common.css)
         aos: true,                              // підключити стилі анімацій AOS (локально, асинхронно)
-        preconnect: ['https://res.cloudinary.com']
+        preconnect: ['https://res.cloudinary.com'],
+        preloadImage: { href, srcset, sizes }   // головне (LCP) зображення — preload на самому початку <head>,
+                                                // ДО вбудованого CSS (інакше браузер дізнається про нього пізніше)
     } })
 
   Усе специфічне (JSON-LD, preload головного зображення, article:* тощо) пишеться в сторінці ПІСЛЯ include.
@@ -35,14 +37,15 @@
 <meta name="robots" content="<%= _robots %>">
 <% if (_h.canonical) { %><link rel="canonical" href="<%= _h.canonical %>"><% } %>
 <% if (typeof csrfToken !== 'undefined' && csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
-
+<% const _lcp = _h.preloadImage; if (_lcp && _lcp.href) { %><link rel="preload" as="image" href="<%= _lcp.href %>"<% if (_lcp.srcset) { %> imagesrcset="<%= _lcp.srcset %>" imagesizes="<%= _lcp.sizes || '100vw' %>"<% } %> fetchpriority="high">
+<% } %>
+<% (_h.preconnect || []).forEach(origin => { %><link rel="preconnect" href="<%= origin %>" crossorigin>
+<% }) %>
 <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96">
 <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg">
 <link rel="shortcut icon" href="/images/favicon/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
 <link rel="manifest" href="/images/favicon/site.webmanifest">
-<% (_h.preconnect || []).forEach(origin => { %><link rel="preconnect" href="<%= origin %>" crossorigin>
-<% }) %>
 <link rel="preload" href="/fonts/montserrat-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/roboto-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <%# Шрифт іконок (шапка: пошук, кошик, меню) — 9 КБ, щоб іконки з'являлись одразу %>

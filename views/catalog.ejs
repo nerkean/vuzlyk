@@ -48,12 +48,11 @@
         ogImage: (ogImageUrl),
         styles: ['/css/catalog-page.css'],
         aos: true,
-        preconnect: ['https://res.cloudinary.com']
+        preconnect: ['https://res.cloudinary.com'],
+        preloadImage: (typeof locals.firstProductImageUrl === 'string' && locals.firstProductImageUrl)
+            ? { href: cldImg(locals.firstProductImageUrl, 480) } : null
     } }) %>
 
-    <% if (typeof locals.firstProductImageUrl === 'string' && locals.firstProductImageUrl) { %>
-        <link rel="preload" href="<%= cldImg(locals.firstProductImageUrl, 480) %>" as="image" fetchpriority="high">
-    <% } %>
 
 </head>
 <body>

@@ -7,12 +7,9 @@
         robots: "index, follow",
         canonical: (canonicalUrl),
         styles: ['/vendor/swiper/swiper.min.css', '/css/homepage.css'],
-        aos: true
+        aos: true,
+        preloadImage: { href: '/images/image1-original.webp', srcset: '/images/image1-480w.webp 480w, /images/image1-800w.webp 800w, /images/image1-1200w.webp 1200w, /images/image1-1600w.webp 1600w, /images/image1-original.webp 1920w', sizes: '100vw' }
     } }) %>
-
-    <link rel="preload" href="/images/image1-original.webp" as="image"
-          imagesrcset="/images/image1-480w.webp 480w, /images/image1-800w.webp 800w, /images/image1-1200w.webp 1200w, /images/image1-1600w.webp 1600w, /images/image1-original.webp 1920w"
-          imagesizes="100vw" fetchpriority="high">
 
     <script type="application/ld+json">
     {
@@ -136,26 +133,26 @@
                     </div>
                     <div class="swiper-slide hero-slide">
                         <img
-                            src="/images/image2-original.webp"
-                            srcset="/images/image2-480w.webp 480w,
+                            data-src="/images/image2-original.webp"
+                            data-srcset="/images/image2-480w.webp 480w,
                                     /images/image2-800w.webp 800w,
                                     /images/image2-1200w.webp 1200w,
                                     /images/image2-1600w.webp 1600w,
                                     /images/image2-original.webp 1920w"
                             sizes="100vw"
-                            alt="Процес створення української вишивки" loading="eager" decoding="async"
+                            alt="Процес створення української вишивки" decoding="async"
                             width="1920" height="1080" class="hero-slide-img">
                     </div>
                     <div class="swiper-slide hero-slide">
                         <img
-                            src="/images/image3-original.webp"
-                            srcset="/images/image3-480w.webp 480w,
+                            data-src="/images/image3-original.webp"
+                            data-srcset="/images/image3-480w.webp 480w,
                                     /images/image3-800w.webp 800w,
                                     /images/image3-1200w.webp 1200w,
                                     /images/image3-1600w.webp 1600w,
                                     /images/image3-original.webp 1920w"
                             sizes="100vw"
-                            alt="Готова вишита картина від Вузлик до вузлика" loading="eager" decoding="async"
+                            alt="Готова вишита картина від Вузлик до вузлика" decoding="async"
                             width="1920" height="1080" class="hero-slide-img">
                     </div>
                 </div>
@@ -788,7 +785,15 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="/dist/home-slider.bundle.js?v=<%= appVersion %>" defer></script>
+    <%# Слайдер (Swiper, 84 КБ) вантажимо ПІСЛЯ завантаження сторінки: перший слайд — звичайна <img>,
+        і ці кілобайти не повинні ділити канал з головним зображенням (LCP на телефонах). %>
+    <script>
+        window.addEventListener('load', function () {
+            var s = document.createElement('script');
+            s.src = '/dist/home-slider.bundle.js?v=<%= appVersion %>';
+            document.body.appendChild(s);
+        }, { once: true });
+    </script>
     <script src="/vendor/aos/aos.js" defer></script>
 
     <script defer>

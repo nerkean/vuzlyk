@@ -43,20 +43,17 @@
         ogType: "product",
         styles: ['/css/product-page.css'],
         aos: true,
-        preconnect: ['https://res.cloudinary.com']
+        preconnect: ['https://res.cloudinary.com'],
+        preloadImage: validImages.length > 0 ? {
+            href: cldImg(validImages[0].large.url, 600, 'auto'),
+            srcset: cldSrcset(validImages[0].large.url, [300, 600, 1000], 'auto'),
+            sizes: '(max-width: 768px) 90vw, (max-width: 992px) 45vw, 540px'
+        } : null
     } }) %>
 
     <% if (product && typeof product.price === 'number') { %>
     <meta property="product:price:amount" content="<%= product.price %>">
     <meta property="product:price:currency" content="UAH">
-    <% } %>
-
-    <% if (validImages.length > 0) { %>
-        <link rel="preload" as="image"
-              href="<%= cldImg(validImages[0].large.url, 600, 'auto') %>"
-              imagesrcset="<%= cldSrcset(validImages[0].large.url, [300, 600, 1000], 'auto') %>"
-              imagesizes="(max-width: 768px) 90vw, (max-width: 992px) 45vw, 540px"
-              fetchpriority="high">
     <% } %>
 
     <% if (typeof productLD !== 'undefined' && productLD) { %>
