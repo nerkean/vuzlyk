@@ -30,6 +30,8 @@ app.locals.cssBuilt = require('fs').existsSync(path.join(__dirname, 'public', 'd
 if (process.env.NODE_ENV === 'production' && !app.locals.cssBuilt) {
     console.warn('[build] public/dist/css не зібрано — віддаються немінімізовані CSS. Запустіть: npm run build');
 }
+// У проді CSS сторінки вбудовується в HTML (<style>), щоб не блокувати відмальовку — див. utils/inlineCss.js
+app.locals.getInlineCss = require('./utils/inlineCss').getInlineCss;
 
 app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5500;

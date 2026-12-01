@@ -48,11 +48,15 @@
 <%# Шрифт іконок (шапка: пошук, кошик, меню) — 9 КБ, щоб іконки з'являлись одразу %>
 <link rel="preload" href="/fonts/fa-solid-900-subset.woff2" as="font" type="font/woff2" crossorigin>
 
-<%# Критичні стилі (блокують відмальовку навмисно — інакше сторінка «стрибає» без стилів) %>
-<%# У проді — мінімізовані копії з public/dist/css/ (npm run build) %>
-<link rel="stylesheet" href="<%= _cssUrl('/css/common.css') %>?v=<%= _v %>">
-<% (_h.styles || []).forEach(href => { %><link rel="stylesheet" href="<%= _cssUrl(href) %>?v=<%= _v %>">
-<% }) %>
+<%# Стилі сторінки (common + styles). Потрібні до першої відмальовки — інакше сторінка «стрибає» без стилів.
+    Прод: мінімізовані копії з public/dist/css/, вбудовані прямо в HTML (<style>) — без блокуючих запитів
+    (utils/inlineCss.js; ~20 КБ gzip на сторінку). Dev або файлу немає — звичайний <link>. %>
+<% ['/css/common.css'].concat(_h.styles || []).forEach(href => {
+    const _src = _cssUrl(href);
+    const _inline = (_prod && _built && typeof getInlineCss === 'function') ? getInlineCss(_src) : null;
+    if (_inline) { %><style><%- _inline %></style>
+<% } else { %><link rel="stylesheet" href="<%= _src %>?v=<%= _v %>">
+<% } }) %>
 <%# Некритичні стилі — асинхронно %>
 <link rel="preload" href="/css/icons.css?v=<%= _v %>" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="/css/icons.css?v=<%= _v %>"></noscript>

@@ -137,7 +137,9 @@ public/images/, public/fonts/
 - **Общий `<head>`** — `views/partials/head.ejs`. Все 23 публичные страницы подключают его на месте `<title>`
   (после скриптлетов, вычисляющих переменные): `include('partials/head', { head: { title, description, robots, canonical,
   ogImage, ogType, styles: [...], aos: true, preconnect: [...] } })`. Партиал выводит charset/viewport/title/description/robots/
-  canonical/csrf, favicon, preload шрифтов, CSS (common + styles; в проде — /dist/css/...), icons.css и AOS асинхронно,
+  canonical/csrf, favicon, preload шрифтов, CSS (common + styles; в проде — **встроены в HTML** `<style>` из /dist/css/ через
+  `getInlineCss` (`utils/inlineCss.js`, кэш в памяти, относительные url() → абсолютные; нет файла → `<link>`); в dev — `<link>`),
+  icons.css и AOS асинхронно,
   OG/Twitter (только если есть canonical и не noindex), Google Analytics + Ads (только прод, отложенная загрузка).
   Своё (JSON-LD, preload главного фото, article:*, keywords, reCAPTCHA) страница пишет ПОСЛЕ include.
   Новая страница = только этот include + свои теги. Админка его не использует.
@@ -311,3 +313,9 @@ RECAPTCHA_V2_SITE_KEY/SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, NP_API_K
   - Шапка: валюта `aria-label="₴ UAH — змінити валюту"`, кошик — `.visually-hidden` «Кошик, товарів:» вместо `aria-label`
     (имя должно содержать видимое число). 404: убран лишний `aria-label` у «Знайти». — `partials/header.ejs`, `404.ejs`
   - После правок повторный аудит: замечаний по контрасту 0; оставшиеся 4 — HTML-правки, ещё не выложенные на живой сайт.
+- **2026-12-01** — Lighthouse «блокирующие запросы» (главная: 3 CSS, ~390 мс): в проде CSS страницы (common + styles, включая
+  swiper) встраивается в HTML `<style>` — `utils/inlineCss.js` (читает файл один раз, кэш в памяти, url(../../fonts) → /fonts),
+  `app.locals.getInlineCss`, `views/partials/head.ejs`. Dev — по-прежнему `<link>`. Критический CSS сознательно не делали
+  (сложно с SSR, риск CLS, выигрыш ~50–100 мс). Проверено: 5 страниц в прод-режиме на тестовых данных + Chrome —
+  блокирующих запросов 0, шрифты/иконки/слайдер работают, ошибок нет. Важно: после правки CSS на проде нужен перезапуск
+  (Render делает при деплое).
