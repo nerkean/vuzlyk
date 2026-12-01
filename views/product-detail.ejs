@@ -219,6 +219,10 @@
                         <% if (product.creation_time_info) { %>
                             <span class="creation-time">Термін виготовлення: <strong><%= /дн/i.test(product.creation_time_info) ? product.creation_time_info : product.creation_time_info + ' робочих днів' %></strong></span>
                         <% } %>
+                        <%# «Поділитися»: на телефоні — системне меню (Viber, Telegram…), інакше копіює посилання (public/js/ui/share.js) %>
+                        <button type="button" class="product-share-btn" data-share-url="<%= canonicalPageUrl %>" data-share-title="<%= product.name %>">
+                            <i class="fa-solid fa-share-alt" aria-hidden="true"></i> Поділитися
+                        </button>
                     </div>
 
                     <div class="product-short-specs">
@@ -350,6 +354,23 @@
                     </div>
                 </section>
             <% } %>
+
+            <%
+                // «Ви нещодавно переглядали» — «Своя вишивка» в історію не потрапляє
+                const _isCustomPage = typeof customProductId !== 'undefined' && String(product._id) === String(customProductId);
+                const _rvImgSet = validImages[0];
+                const _rvImg = _rvImgSet ? ((_rvImgSet.medium && _rvImgSet.medium.url) || (_rvImgSet.large && _rvImgSet.large.url)) : null;
+            %>
+            <%- include('partials/recently-viewed', { recent: {
+                current: (!_isCustomPage && _rvImg) ? {
+                    id: String(product._id),
+                    url: '/product/' + (product.slug || product._id),
+                    name: product.name,
+                    image: cldImg(_rvImg, 480),
+                    price: product.price,
+                    maxPrice: product.maxPrice || null
+                } : null
+            } }) %>
             <% } else { %>
                 <p style="text-align: center; padding: 60px 15px;">Інформація про товар не знайдена.</p>
             <% } %>

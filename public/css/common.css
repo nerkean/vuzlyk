@@ -187,24 +187,22 @@ strong {
     letter-spacing: -0.03em;
 }
 
-/* Чиста розділена лінія навколо ромба (працює на будь-якому фоні без артефактів) */
+/* Орнамент під заголовком секції: «стібки» обабіч ромба ❖.
+   Коли заголовок з'являється на екрані, лінія «прошивається» від центру, а ромб «пришивається» з пружинкою
+   (клас .stitch-pending знімає public/js/ui/stitch-divider.js; без JS або з reduced-motion орнамент просто видно). */
 .section-title::before {
     content: '';
     position: absolute;
-    bottom: 6px;
+    bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 104px;
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--color-accent) 32%,
-        transparent 42%,
-        transparent 58%,
-        var(--color-accent) 68%,
-        transparent 100%
-    );
+    width: 150px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-accent) 0 6px, transparent 6px 11px);
+    -webkit-mask: linear-gradient(90deg, transparent 0%, #000 22%, #000 41%, transparent 41%, transparent 59%, #000 59%, #000 78%, transparent 100%);
+    mask: linear-gradient(90deg, transparent 0%, #000 22%, #000 41%, transparent 41%, transparent 59%, #000 59%, #000 78%, transparent 100%);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.1s var(--ease-smooth) 0.1s;
 }
 
 .section-title::after {
@@ -216,7 +214,11 @@ strong {
     font-size: 11px;
     color: var(--color-accent);
     line-height: 1;
+    transition: transform 0.6s var(--ease-spring), opacity 0.3s ease;
 }
+
+.section-title.stitch-pending::before { clip-path: inset(0 50% 0 50%); }
+.section-title.stitch-pending::after { transform: translateX(-50%) scale(0) rotate(-120deg); opacity: 0; }
 
 /* ================= ПОКРАЩЕНІ ПЛАВНІ AOS АНІМАЦІЇ ================= */
 html:not(.no-js) [data-aos] {
@@ -2152,4 +2154,80 @@ main { overflow-x: clip; }
 @media (max-width: 480px) {
     /* Шапка: 5 кнопок не вміщались разом із назвою — «Список бажань» перенесено в бокове меню */
     .header-actions .header-wishlist { display: none; }
+}
+
+/* ================= ПЛАВНІ ПЕРЕХОДИ МІЖ СТОРІНКАМИ (View Transitions) =================
+   Браузери без підтримки (Firefox, старі Safari) просто відкривають сторінку як звичайно.
+   Шапка — окремий шар: не блимає при переході. Фото товару «перелітає» з картки на сторінку товару:
+   картці, по якій клікнули, main.js тимчасово дає view-transition-name: product-photo,
+   а на сторінці товару це ім'я має #mainProductImage (product-page.css). */
+@view-transition { navigation: auto; }
+
+.site-header { view-transition-name: site-header; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: ease;
+}
+
+::view-transition-group(product-photo) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+
+/* ================= «ПОЛІТ» ТОВАРУ В КОШИК (public/js/ui/fly-to-cart.js) ================= */
+.fly-to-cart {
+    position: fixed;
+    z-index: 2000;
+    object-fit: cover;
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(27, 24, 22, 0.28);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.header-cart.cart-received {
+    animation: cartReceive 0.5s var(--ease-spring);
+}
+
+@keyframes cartReceive {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.18) rotate(-8deg); }
+    65% { transform: scale(0.96) rotate(4deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+/* ================= «ВИ НЕЩОДАВНО ПЕРЕГЛЯДАЛИ» (partials/recently-viewed.ejs) ================= */
+.recently-viewed-section {
+    border-top: 1px solid var(--color-border-accent);
+}
+
+.recent-row {
+    display: flex;
+    justify-content: safe center; /* мало карток — по центру; багато — гортаються з початку */
+    gap: 18px;
+    overflow-x: auto;
+    padding: 8px 4px 22px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) var(--color-light-bg);
+}
+
+.recent-row .recent-card {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+}
+
+.recent-row .recent-card .product-info h3 {
+    font-size: 0.95rem;
+}
+
+@media (max-width: 576px) {
+    .recent-row .recent-card { flex-basis: 160px; }
 }

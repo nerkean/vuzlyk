@@ -1,0 +1,23 @@
+<%#
+  Блок «Ви нещодавно переглядали». Список зберігається лише в браузері покупця (localStorage),
+  картки малює public/js/ui/recently-viewed.js. Поки переглянутих товарів немає — блок прихований.
+  Параметри: recent = { current: { id, url, name, image, price, maxPrice } }  — current лише на сторінці товару
+  (його буде збережено в історію і не показано в списку).
+%>
+<%
+    const _rv = (typeof recent !== 'undefined' && recent) ? recent : {};
+    const _rvCur = typeof selectedCurrency !== 'undefined' ? selectedCurrency : 'UAH';
+    const _rvRates = typeof exchangeRates !== 'undefined' ? exchangeRates : { UAH: 1 };
+    const _rvSymbols = typeof currencySymbols !== 'undefined' ? currencySymbols : { UAH: '₴' };
+%>
+<section class="recently-viewed-section section-padding" data-recently-viewed hidden
+         data-currency="<%= _rvCur %>"
+         data-rates="<%= JSON.stringify(_rvRates) %>"
+         data-symbols="<%= JSON.stringify(_rvSymbols) %>"
+         <% if (_rv.current) { %>data-current="<%= JSON.stringify(_rv.current) %>"<% } %>>
+    <div class="text-center">
+        <span class="section-eyebrow">Ваша історія</span>
+        <h2 class="section-title">Ви нещодавно переглядали</h2>
+    </div>
+    <div class="recent-row" data-recent-list></div>
+</section>

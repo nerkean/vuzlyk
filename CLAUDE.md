@@ -80,7 +80,9 @@ utils/cache.js         — общий NodeCache + clearProductCaches / clearCate
 utils/helpers.js       — escapeHtml, escapeRegex, cldImg/cldSrcset (Cloudinary), formatDescription (опис товару → HTML); в шаблонах через app.locals
 views/                 — EJS-страницы; partials/head.ejs (общий <head>), header.ejs, footer.ejs; admin/, admin/blog/, blog/
 public/css/            — по файлу на страницу + common.css (дизайн-токены в :root)
-public/js/             — main.js (бандлится, все страницы), home-slider.js (бандлится, только главная: Swiper),
+public/js/ui/          — модули main.js: core (escapeHtml, getCsrfToken, formatPriceJS, showToast, cldImg), page-transitions,
+                         fly-to-cart, share, recently-viewed, stitch-divider, gift-quiz
+public/js/             — main.js (бандлится, все страницы; импортирует public/js/ui/*), home-slider.js (бандлится, только главная: Swiper),
                          остальные (catalog, checkout, product-page, faq, login, password-validation,
                          footer-animation) подключаются напрямую <script>
 public/css/icons.css   — урезанный Font Awesome 6.2.0 (генерируется scripts/build-icons.js, руками не править)
@@ -172,6 +174,17 @@ public/images/, public/fonts/
   Не использовать AOS `fade-left/right` без учёта мобильных (уже переопределено глобально), не ставить `overflow-x: hidden` на html/body.
   Проверка мобильной версии без БД: puppeteer-core с установленным Chrome на живом сайте + подмена /css, /dist, /js локальными файлами.
 - **Картинки в `public/images`**: заливать в `.webp`, ширина не больше ~1200 px. Для пережатия есть `sharp` (в зависимостях); на Windows вызывать `sharp.cache(false)` и читать файл в буфер, иначе файл блокируется.
+- **Интерфейсные «украшения» (2026-12-01)**, всё в `public/js/ui/`:
+  - *Переходы между страницами* — CSS `@view-transition` (common.css); шапка — свой слой; фото картки → `#mainProductImage`
+    (имя `product-photo`, ставится по клику в page-transitions.js; имя должно быть уникальным, иначе переход отменяется).
+  - *Полёт в корзину* — fly-to-cart.js, вызывается в обработчике «В кошик» в main.js до `updateCartView` и открытия шторки.
+    Мини-корзина (шторка) существовала и раньше (`renderCartDrawer` в main.js).
+  - *«Поділитися»* — `.product-share-btn` на товаре (Web Share API, иначе копирование ссылки).
+  - *«Ви нещодавно переглядали»* — `partials/recently-viewed.ejs` (товар, корзина), история в localStorage, «Своя вишивка» не сохраняется.
+  - *Орнамент под `.section-title`* — стежки + ❖, «прошиваются» при прокрутке (класс `.stitch-pending`, stitch-divider.js).
+  - *«Підберемо подарунок за 3 питання»* — секция `#pidibraty-podarunok` на главной, gift-quiz.js: ответы → теги (объект `TAGS`,
+    **должен совпадать с тегами товаров в админке**) + бюджет → `/api/products`; пусто → без тегов → без бюджета.
+  Все анимации уважают `prefers-reduced-motion`.
 - Админ-шаблоны используют `admin.css`; редактирование статей — сырым HTML (есть шпаргалка `/admin/blog/html-guide`).
 
 ### Переменные окружения (`.env`, не коммитится)
@@ -330,3 +343,8 @@ RECAPTCHA_V2_SITE_KEY/SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, NP_API_K
   - `partials/head`: опция `preloadImage` — preload LCP-картинки до встроенного CSS; применено на главной, товаре, каталоге.
   - Проверено на тестовом сервере (прод-режим, эмуляция телефона): слайдер и автопрокрутка работают, ошибок нет. Итоговый LCP — замерить Lighthouse после деплоя.
   - Кэш картинок 7 дней (замечание Lighthouse) не меняли: на LCP не влияет, см. раздел 5 «Кэш браузера».
+- **2026-12-01** — Новые возможности и анимации (подробно — раздел 5 «Интерфейсные украшения»): переходы между страницами,
+  полёт товара в корзину, «Поділитися», «Ви нещодавно переглядали», прошивающийся орнамент заголовков, квиз подарка на главной.
+  Хелперы из main.js вынесены в `public/js/ui/core.js`. Иконки пересобраны (+baby, ring, cake-candles, user-group, face-smile).
+  main.bundle.js 17 → 29 КБ (≈ +4 КБ gzip, defer). Проверено на тестовом сервере (десктоп 1350 + мобильный 390, мок /api/products):
+  все функции работают, ошибок JS нет, axe по новым блокам — 0 замечаний. С реальной базой не проверено (квиз — реальные теги!).

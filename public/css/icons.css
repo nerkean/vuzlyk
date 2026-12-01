@@ -1,5 +1,5 @@
 /* Font Awesome Free 6.2.0 (https://fontawesome.com, License: https://fontawesome.com/license/free)
-   УРІЗАНА ЗБІРКА: лише іконки, що використовуються на сайті (116 шт.).
+   УРІЗАНА ЗБІРКА: лише іконки, що використовуються на сайті (121 шт.).
    Нова іконка не з'явиться, доки не перезібрати файл — див. CLAUDE.md, розділ «Іконки». */
 .fa{font-family:var(--fa-style-family,"Font Awesome 6 Free");font-weight:var(--fa-style,900)}
 .fa,.fa-brands,.fa-classic,.fa-regular,.fa-sharp,.fa-solid,.fab,.far,.fas{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:var(--fa-display,inline-block);font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
@@ -67,6 +67,7 @@
 .fa-stack-2x{font-size:2em}
 .fa-inverse{color:var(--fa-inverse,#fff)}
 .fa-trash-can:before{content:"\f2ed"}
+.fa-ring:before{content:"\f70b"}
 .fa-calendar-alt:before{content:"\f073"}
 .fa-right-from-bracket:before{content:"\f2f5"}
 .fa-envelopes-bulk:before{content:"\f674"}
@@ -93,6 +94,7 @@
 .fa-arrow-right-to-bracket:before{content:"\f090"}
 .fa-right-to-bracket:before{content:"\f2f6"}
 .fa-heart-pulse:before{content:"\f21e"}
+.fa-user-group:before{content:"\f500"}
 .fa-bold:before{content:"\f032"}
 .fa-gift:before{content:"\f06b"}
 .fa-image:before{content:"\f03e"}
@@ -132,6 +134,7 @@
 .fa-arrow-left:before{content:"\f060"}
 .fa-phone-volume:before{content:"\f2a0"}
 .fa-tag:before{content:"\f02b"}
+.fa-cake-candles:before{content:"\f1fd"}
 .fa-envelope:before{content:"\f0e0"}
 .fa-circle-info:before{content:"\f05a"}
 .fa-hand-holding-droplet:before{content:"\f4c1"}
@@ -156,9 +159,11 @@
 .fa-hand-sparkles:before{content:"\e05d"}
 .fa-plus:before{content:"\2b"}
 .fa-xmark:before{content:"\f00d"}
+.fa-baby:before{content:"\f77c"}
 .fa-store:before{content:"\f54e"}
 .fa-chevron-left:before{content:"\f053"}
 .fa-chevron-right:before{content:"\f054"}
+.fa-face-smile:before{content:"\f118"}
 .fa-spinner:before{content:"\f110"}
 .fa-clock-rotate-left:before{content:"\f1da"}
 .fa-pen-nib:before{content:"\f5ad"}

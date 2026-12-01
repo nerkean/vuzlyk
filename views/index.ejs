@@ -442,6 +442,71 @@
             </div>
         </section>
 
+        <!-- 5б. ПІДІБРАТИ ПОДАРУНОК (3 питання → підходящі товари; логіка — public/js/ui/gift-quiz.js) -->
+        <%
+            const _q = (v) => formatPrice(v, selectedCurrency, exchangeRates, currencySymbols);
+        %>
+        <section class="gift-quiz-section" id="pidibraty-podarunok" data-gift-quiz
+                 data-currency="<%= selectedCurrency %>"
+                 data-rates="<%= JSON.stringify(exchangeRates) %>"
+                 data-symbols="<%= JSON.stringify(currencySymbols) %>">
+            <div class="container">
+                <div class="gift-quiz-card" data-aos="fade-up">
+                    <div class="gift-quiz-head">
+                        <span class="section-eyebrow"><i class="fa-solid fa-gift" aria-hidden="true"></i> Не знаєте, що обрати?</span>
+                        <h2 class="gift-quiz-title">Підберемо подарунок за 3 питання</h2>
+                        <div class="gift-quiz-progress" aria-hidden="true"><span data-quiz-progress></span></div>
+                        <p class="gift-quiz-step-label" data-quiz-step-label aria-live="polite">Питання 1 з 3</p>
+                    </div>
+
+                    <div class="gift-quiz-body">
+                        <fieldset class="gift-quiz-step is-active" data-step="1">
+                            <legend>Для кого подарунок?</legend>
+                            <div class="gift-quiz-options">
+                                <button type="button" class="gift-quiz-option" data-key="for" data-value="mama"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>Мамі чи бабусі</button>
+                                <button type="button" class="gift-quiz-option" data-key="for" data-value="couple"><i class="fa-solid fa-heart" aria-hidden="true"></i>Парі чи молодятам</button>
+                                <button type="button" class="gift-quiz-option" data-key="for" data-value="child"><i class="fa-solid fa-baby" aria-hidden="true"></i>Дитині</button>
+                                <button type="button" class="gift-quiz-option" data-key="for" data-value="friend"><i class="fa-solid fa-user-group" aria-hidden="true"></i>Другу чи колезі</button>
+                                <button type="button" class="gift-quiz-option" data-key="for" data-value="self"><i class="fa-solid fa-face-smile" aria-hidden="true"></i>Собі</button>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="gift-quiz-step" data-step="2">
+                            <legend>Який привід?</legend>
+                            <div class="gift-quiz-options">
+                                <button type="button" class="gift-quiz-option" data-key="occasion" data-value="birthday"><i class="fa-solid fa-cake-candles" aria-hidden="true"></i>День народження</button>
+                                <button type="button" class="gift-quiz-option" data-key="occasion" data-value="wedding"><i class="fa-solid fa-ring" aria-hidden="true"></i>Весілля чи річниця</button>
+                                <button type="button" class="gift-quiz-option" data-key="occasion" data-value="holiday"><i class="fa-solid fa-star" aria-hidden="true"></i>Свято (Різдво, Великдень…)</button>
+                                <button type="button" class="gift-quiz-option" data-key="occasion" data-value="none"><i class="fa-solid fa-hand-sparkles" aria-hidden="true"></i>Просто так</button>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="gift-quiz-step" data-step="3">
+                            <legend>Який бюджет?</legend>
+                            <div class="gift-quiz-options">
+                                <button type="button" class="gift-quiz-option" data-key="budget" data-value="0-500">до <%= _q(500) %></button>
+                                <button type="button" class="gift-quiz-option" data-key="budget" data-value="500-1000"><%= _q(500) %> – <%= _q(1000) %></button>
+                                <button type="button" class="gift-quiz-option" data-key="budget" data-value="1000-">понад <%= _q(1000) %></button>
+                                <button type="button" class="gift-quiz-option" data-key="budget" data-value="any">Не важливо</button>
+                            </div>
+                        </fieldset>
+
+                        <div class="gift-quiz-result" data-quiz-result hidden>
+                            <p class="gift-quiz-result-title" data-quiz-result-title aria-live="polite"></p>
+                            <div class="gift-quiz-products" data-quiz-products></div>
+                            <div class="gift-quiz-actions">
+                                <a href="/catalog/all" class="btn btn-primary" data-quiz-all>Дивитися всі варіанти <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <button type="button" class="btn btn-secondary" data-quiz-restart><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Пройти ще раз</button>
+                            </div>
+                            <p class="gift-quiz-custom-hint">Не знайшли ідеального? <a href="/product/<%= typeof customProductId !== 'undefined' ? customProductId : '' %>">Замовте вишивку за власним задумом</a> — з іменами, датою чи улюбленим фото.</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="gift-quiz-back" data-quiz-back hidden><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Назад</button>
+                </div>
+            </div>
+        </section>
+
         <!-- 6. ПРО МАЙСТЕРНЮ ТА МАЙСТРИНЮ ВАЛЕНТИНУ -->
         <section class="about-section section-padding bg-light">
             <div class="container grid-container-about">

@@ -1,59 +1,13 @@
 // Swiper (слайдер головної) винесено в public/js/home-slider.js — окремий бандл лише для головної
 // CSS не імпортується в бандл: common.css підключається через views/partials/head.ejs (у проді — dist/common.min.css)
 
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function getCsrfToken() {
-    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-    return csrfMeta ? csrfMeta.getAttribute('content') : '';
-}
-
-// «2 000 ₴», «17,07 $»: розряди через пробіл, копійки — лише якщо вони є
-function formatAmount(value) {
-    const rounded = Math.round((Number(value) || 0) * 100) / 100;
-    const digits = Number.isInteger(rounded) ? 0 : 2;
-    return rounded.toLocaleString('uk-UA', { minimumFractionDigits: digits, maximumFractionDigits: 2 });
-}
-
-function formatPriceJS(amountUAH, targetCurrency, rates, symbols) {
-    const baseAmount = typeof amountUAH === 'number' ? amountUAH : parseFloat(amountUAH) || 0;
-    const currency = (targetCurrency && rates && rates[targetCurrency] && symbols && symbols[targetCurrency])
-        ? targetCurrency
-        : 'UAH';
-    const rate = (rates && rates[currency]) || 1;
-    const symbol = (symbols && symbols[currency]) || '₴';
-
-    const formattedAmount = formatAmount(baseAmount * rate);
-    return currency === 'UAH' ? `${formattedAmount} ${symbol}` : `${symbol}${formattedAmount}`;
-}
-
-function showToast(message, type = 'info') {
-    const container = document.getElementById('toast-container');
-    if (!container) return;
-
-    const iconClass = type === 'success'
-        ? 'fa-solid fa-circle-check'
-        : (type === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-heart');
-
-    const toast = document.createElement('div');
-    toast.className = `site-toast toast-${type}`;
-    toast.innerHTML = `<i class="${iconClass}"></i><span>${escapeHtml(message)}</span>`;
-    container.appendChild(toast);
-
-    requestAnimationFrame(() => toast.classList.add('is-visible'));
-
-    setTimeout(() => {
-        toast.classList.remove('is-visible');
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
+import { escapeHtml, getCsrfToken, formatPriceJS, showToast } from './ui/core.js';
+import { initPageTransitions } from './ui/page-transitions.js';
+import { flyToCart } from './ui/fly-to-cart.js';
+import { initRecentlyViewed } from './ui/recently-viewed.js';
+import { initShareButtons } from './ui/share.js';
+import { initStitchDividers } from './ui/stitch-divider.js';
+import { initGiftQuiz } from './ui/gift-quiz.js';
 
 function updateCartView(data) {
     const cartCountElement = document.querySelector('.header-cart .cart-count');
@@ -360,10 +314,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (data.success) {
-                updateCartView(data);
                 addToCartButton.classList.remove('loading');
                 addToCartButton.classList.add('success');
                 addToCartButton.innerHTML = 'Додано ✔';
+                // Мініатюра «летить» у кошик, лічильник оновлюється, коли вона долетіла, потім — шторка
+                await flyToCart(addToCartButton);
+                updateCartView(data);
 
                 if (cartDrawer && window.location.pathname !== '/cart') {
                     openCartDrawer(data);
@@ -659,4 +615,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initCheckoutCustomFields();
+
+    // Нові модулі інтерфейсу (public/js/ui/*)
+    initPageTransitions();   // плавний перехід «фото картки → сторінка товару»
+    initShareButtons();      // «Поділитися» на сторінці товару
+    initRecentlyViewed();    // «Ви нещодавно переглядали»
+    initStitchDividers();    // «прошивання» орнаменту під заголовками секцій
+    initGiftQuiz();          // «Підберемо подарунок за 3 питання» (головна)
 });
