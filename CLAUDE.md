@@ -123,6 +123,12 @@ public/images/, public/fonts/
 - **Кэш**: после изменения товаров/категорий/статей в админке обязательно вызывать соответствующий `clear*Caches()` из `utils/cache.js`. Ключи: `featuredProducts`, `recentPosts`, `categories`, `catalog_*`, `api_products_*`, `product_*`, `google_shopping_primary_feed`.
 - CSRF: формы и AJAX передают токен (в AJAX — из `<meta name="csrf-token">`). Для multipart-маршрутов порядок `cpUpload` → `csrfProtection`, и есть error-middleware, удаляющий временные файлы.
 - Стили: дизайн-токены в `public/css/common.css :root` (тёплая бежево-коричневая палитра, акцент `#B5895E`). Подключение CSS — только через `views/partials/head.ejs` (common + `styles` страницы).
+- **Контраст (WCAG AA ≥ 4,5:1)**: `--color-accent` (#B5895E) — только для фона/иконок/рамок, **не для текста** и не как фон под белым текстом
+  (3,1:1). Для текста: `--color-text` / `--color-text-light` / `--color-text-muted` (#736B63) / `--color-accent-dark` (#805C38 —
+  проходит даже на бежевых плашках #E9E1D6). Не приглушать текст через `opacity`. Ссылки внутри текста — с подчёркиванием.
+  Иконка без текста — `aria-label`; если внутри есть видимый текст/число, `aria-label` должен его содержать (или вместо него
+  `.visually-hidden`-span). `aria-label` на `<div>/<span>` — только с `role` (img/group). Скрытое, но с кнопками — `inert`, не `aria-hidden`.
+  Проверка: axe-core + puppeteer-core по живому сайту с подменой /dist, /css, /js локальными файлами (скрипт в scratchpad, не в проекте).
 - **Если `public/dist/css` не собран**, сервер при старте это видит (`app.locals.cssBuilt`) и отдаёт исходные `/css/...` + warning в консоль (прод).
 - **После любых правок `public/css/*.css` или `public/js/main.js`/`home-slider.js` — `npm run build`**: в проде отдаются минифицированные копии из `public/dist/` (dev использует исходники).
 - **Шрифты**: локальные вариативные woff2 в `public/fonts` (`montserrat-var-{cyrillic,latin}`, `roboto-var-*`), один файл = все насыщенности (Montserrat 300–800, Roboto 300–700). `@font-face` в конце `common.css`. Google Fonts на публичных страницах не используется (только в админке).
@@ -286,3 +292,22 @@ RECAPTCHA_V2_SITE_KEY/SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, NP_API_K
   - Читаемость текста проверена замером (16–17px, #5F5953, контраст ~6:1) — менять не потребовалось.
   - Проверено скриншотами локальных шаблонов (десктоп 1440 + мобильный 390) с реальными фото.
 
+- **2026-12-01** — Lighthouse «запрещённые атрибуты ARIA»: `aria-label` на `<div>` без роли. Звёзды рейтинга → `role="img"`;
+  этапы заказа (корзина/оформление/заявка), счётчик количества, активные фильтры → `role="group"`; у подписи мастера
+  `aria-label` убран (текст «В. Юрченко» и так виден). — `views/{index,about,cart,checkout,order-request-sent,product-detail,catalog}.ejs`
+- **2026-12-01** — Lighthouse, каталог:
+  - Первое фото каталога: `<%=` экранировал атрибут → `loading="&quot;lazy&quot;"`, `fetchpriority="high"` не работал. `<%=` → `<%-`. — `views/catalog.ejs`
+  - Контраст: `--color-text-muted` #8C847B (3,7:1) → #736B63 (5,2:1 на белом, 4,8:1 на фоне). — `public/css/common.css`
+  - CSP `img-src` + `https:` — пиксель Google Ads ходит на страновые домены (google.nl и т.п.) и блокировался. — `config/helmet.js`
+  - Не трогали: блокирующий CSS (60 мс, свои 13 КБ — норма), принудительная компоновка (2 мс).
+- **2026-12-01** — Lighthouse, страница товара:
+  - Липкая мобильная панель «В кошик»: `aria-hidden="true"` с кнопкой внутри → `inert` (и в JS `mobileStickyBar.inert`). — `views/product-detail.ejs`, `public/js/product-page.js`
+  - Контраст `.btn-primary`: фон `--color-accent` (белый текст 3,1:1) → `--color-accent-dark` #8C643E (5,2:1), hover #7A5634.
+    Затрагивает основные кнопки на всём сайте. Hero-кнопка главной (градиент) не менялась. — `public/css/common.css`
+- **2026-12-01** — Аудит доступности всего сайта (axe-core, 16 страниц × десктоп/мобильный, живой HTML + локальные CSS).
+  - `--color-accent-dark` #8C643E → #805C38 (плашки `.section-eyebrow`, `.step-badge`, `.btn-tertiary` были 4,0–4,35:1); hover `.btn-primary` → #6B4A2C. — `common.css`
+  - «Про нас», неактивные этапы: `opacity: .65` (2,9:1) → цвет `--color-text-muted`, opacity 1. — `about-page.css`
+  - Ссылки в описании товара подчёркнуты. — `product-page.css`
+  - Шапка: валюта `aria-label="₴ UAH — змінити валюту"`, кошик — `.visually-hidden` «Кошик, товарів:» вместо `aria-label`
+    (имя должно содержать видимое число). 404: убран лишний `aria-label` у «Знайти». — `partials/header.ejs`, `404.ejs`
+  - После правок повторный аудит: замечаний по контрасту 0; оставшиеся 4 — HTML-правки, ещё не выложенные на живой сайт.

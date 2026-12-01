@@ -6,7 +6,7 @@
     /* Оновлена рідна палітра — чистіша й благородніша */
     --color-text: #1B1816;
     --color-text-light: #5F5953;
-    --color-text-muted: #8C847B;
+    --color-text-muted: #736B63;
 
     --color-background: #F7F4EF;
     --color-light-bg: #EFEBE3;
@@ -14,7 +14,7 @@
     --color-surface-soft: #FBF9F6;
 
     --color-accent: #B5895E;
-    --color-accent-dark: #8C643E;
+    --color-accent-dark: #805C38; /* було #8C643E: на бежевих плашках контраст 4,0 < 4,5 */
     --color-accent-light: #E8D5BC;
     --color-accent-tint: rgba(181, 137, 94, 0.10);
 
@@ -576,16 +576,17 @@ html:not(.no-js) [data-aos="zoom-in"].aos-animate {
 .btn-lg { padding: 16px 36px; font-size: 0.95rem; }
 .btn-sm { padding: 10px 22px; font-size: 0.84rem; }
 
+/* Фон — accent-dark: білий текст на #B5895E мав контраст лише 3,1:1 (потрібно 4,5), на accent-dark — 6:1 */
 .btn-primary {
-    background-color: var(--color-accent);
+    background-color: var(--color-accent-dark);
     color: var(--color-white);
-    border-color: var(--color-accent);
-    box-shadow: 0 8px 20px -6px rgba(181, 137, 94, 0.42);
+    border-color: var(--color-accent-dark);
+    box-shadow: 0 8px 20px -6px rgba(140, 100, 62, 0.42);
 }
 
 .btn-primary:hover {
-    background-color: var(--color-accent-dark);
-    border-color: var(--color-accent-dark);
+    background-color: #6B4A2C;
+    border-color: #6B4A2C;
     color: var(--color-white);
     transform: translateY(-2px);
     box-shadow: 0 12px 26px -6px rgba(140, 100, 62, 0.44);

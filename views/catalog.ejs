@@ -244,7 +244,7 @@
                 </aside>
 
                 <div class="catalog-content">
-                    <div id="active-filters-container" class="active-filters" aria-label="Активні фільтри"></div>
+                    <div id="active-filters-container" class="active-filters" role="group" aria-label="Активні фільтри"></div>
 
                     <div class="sorting-controls">
                         <div class="sort-select-wrap">
@@ -308,7 +308,7 @@
                                                  src="<%= cldImg(staticImgSrc, 480) %>"
                                                  alt="<%= product.name %> — ручна вишивка"
                                                  width="300" height="400"
-                                                 <%= (index === 0 && currentPage === 1) ? 'fetchpriority="high"' : 'loading="lazy"' %>
+                                                 <%- (index === 0 && currentPage === 1) ? 'fetchpriority="high"' : 'loading="lazy"' %>
                                                  onerror="this.onerror=null; this.src='/images/placeholder.svg';">
 
                                             <% if (!livePhotoUrl && secondaryImgSrc) { %>

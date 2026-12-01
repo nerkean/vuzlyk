@@ -258,6 +258,7 @@
 /* Структурований опис (utils/helpers.js → formatDescription) */
 .description-text p { margin: 0 0 14px; }
 .description-text p:last-child { margin-bottom: 0; }
+.description-text a { color: var(--color-accent-dark); text-decoration: underline; text-underline-offset: 2px; }
 .description-text .description-subheading {
     margin: 22px 0 10px;
     font-family: var(--font-heading);

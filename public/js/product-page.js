@@ -150,7 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
             entries.forEach(entry => {
                 const shouldShow = !entry.isIntersecting && entry.boundingClientRect.top < 0;
                 mobileStickyBar.classList.toggle('is-visible', shouldShow);
-                mobileStickyBar.setAttribute('aria-hidden', String(!shouldShow));
+                // inert: прихована панель недоступна ні для фокусу (Tab), ні для програм читання екрана
+                mobileStickyBar.inert = !shouldShow;
             });
         }, { threshold: 0.1 });
         observer.observe(actionArea);

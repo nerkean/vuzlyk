@@ -205,10 +205,10 @@
     padding: 6px 0;
     font-size: 0.94rem;
     font-family: var(--font-heading);
-    color: var(--color-text-light);
+    color: var(--color-text-muted);
     transition: all 0.3s var(--ease-smooth);
     position: relative;
-    opacity: 0.65;
+    opacity: 1; /* було 0.65 → контраст 2,9:1 */
     display: flex;
     align-items: center;
 }

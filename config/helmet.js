@@ -20,8 +20,10 @@ module.exports = helmet({
                 "https://unpkg.com", "https://fonts.gstatic.com", "https://maps.googleapis.com", "'unsafe-inline'"
             ],
             "font-src": ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://maps.gstatic.com", "data:"],
+            // "https:" — пиксели Google Ads ходять на країнні домени (google.nl, google.de, google.pl…),
+            // перелічити всі неможливо. Картинки код не виконують, тож ризик мінімальний.
             "img-src": [
-                "'self'", "data:", "https://res.cloudinary.com", "https://www.google-analytics.com", "*.google.com",
+                "'self'", "data:", "https:", "https://res.cloudinary.com", "https://www.google-analytics.com", "*.google.com",
                 "https://www.google.com", "https://www.google.com.ua", "*.google.com.ua", "*.googleadservices.com",
                 "https://www.googleadservices.com", "*.doubleclick.net", "*.googlesyndication.com",
                 "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net",

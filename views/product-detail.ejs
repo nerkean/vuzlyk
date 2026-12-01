@@ -158,7 +158,7 @@
                         </div>
 
                         <div class="product-buy-row">
-                            <div class="product-qty-stepper" aria-label="Кількість">
+                            <div class="product-qty-stepper" role="group" aria-label="Кількість">
                                 <button type="button" class="qty-step-btn" id="qtyMinusBtn" aria-label="Зменшити кількість">−</button>
                                 <input type="number" id="product-qty-input" value="1" min="1" max="99" aria-label="Кількість товару" readonly>
                                 <button type="button" class="qty-step-btn" id="qtyPlusBtn" aria-label="Збільшити кількість">+</button>
@@ -378,7 +378,7 @@
 
     <% if (product) { %>
     <!-- Липка нижня панель купівлі для мобільних -->
-    <div class="mobile-sticky-buy-bar" id="mobileStickyBuyBar" aria-hidden="true">
+    <div class="mobile-sticky-buy-bar" id="mobileStickyBuyBar" inert>
         <div class="mobile-sticky-info">
             <span class="mobile-sticky-name"><%= product.name %></span>
             <strong class="mobile-sticky-price">

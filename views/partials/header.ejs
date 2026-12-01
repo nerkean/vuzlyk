@@ -124,7 +124,7 @@
 
         <div class="header-actions">
             <div class="currency-switcher">
-                <a href="?currency=<%= typeof nextCurrency !== 'undefined' ? nextCurrency : 'USD' %>" aria-label="Змінити валюту" title="Змінити валюту">
+                <a href="?currency=<%= typeof nextCurrency !== 'undefined' ? nextCurrency : 'USD' %>" aria-label="<%= _curSym %> <%= _curCode %> — змінити валюту" title="Змінити валюту">
                     <span><%= _curSym %></span>
                     <span class="currency-code"><%= _curCode %></span>
                 </a>
@@ -148,7 +148,8 @@
                 </a>
             <% } %>
 
-            <a href="/cart" class="header-action-icon header-cart" aria-label="Кошик" title="Кошик">
+            <a href="/cart" class="header-action-icon header-cart" title="Кошик">
+                <span class="visually-hidden">Кошик, товарів:</span>
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count"><%= typeof cartItemCount !== 'undefined' ? cartItemCount : 0 %></span>
             </a>
