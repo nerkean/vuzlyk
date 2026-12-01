@@ -1,58 +1,19 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Контакти майстерні "Вузлик до вузлика" - Зв'яжіться з нами</title>
-    <meta name="description" content="Зв'яжіться з майстернею української вишивки 'Вузлик до вузлика' за телефоном +380632840321 або email. Ми завжди раді відповісти на ваші запитання та обговорити замовлення.">
+    <%- include('partials/head', { head: {
+        title: "Контакти майстерні \"Вузлик до вузлика\" — Зв'яжіться з нами",
+        description: "Зв'яжіться з майстернею української вишивки 'Вузлик до вузлика' за телефоном +380632840321 або email. Ми завжди раді відповісти на ваші запитання та обговорити замовлення.",
+        robots: "index, follow",
+        canonical: "https://vuzlyk.com/contacts",
+        styles: ['/css/contacts-page.css'],
+        aos: true
+    } }) %>
     <meta name="keywords" content="контакти, зв'язатися, Вузлик до вузлика, українська вишивка, замовити вишивку, телефон, Валентина Юрченко, Бровари">
-    
+
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
-    <meta property="og:title" content="Контакти Майстерні 'Вузлик до вузлика'">
-    <meta property="og:description" content="Знайдіть всю необхідну інформацію для зв'язку з нами: телефон +380632840321, email, соціальні мережі. Завжди раді вашим зверненням!">
-    <meta property="og:image" content="https://vuzlyk.com/images/og-image.jpg">
-    <meta property="og:url" content="https://vuzlyk.com/contacts">
-    <meta property="og:type" content="website">
-    
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Контакти - Вузлик до вузлика">
-    <meta name="twitter:description" content="Зв'яжіться з нами для замовлень та запитань.">
-    <meta name="twitter:image" content="https://vuzlyk.com/images/og-image.jpg">
-    
-    <link rel="canonical" href="https://vuzlyk.com/contacts">
-
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/contacts-page.css?v=<%= appVersion %>">
-
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
     <link rel="alternate" href="https://vuzlyk.com/contacts" hreflang="uk-UA" />
-    <meta name="robots" content="index, follow">
 
 <script type="application/ld+json">
 <%
@@ -60,110 +21,79 @@
   const _pageDescription = "Зв'яжіться з майстернею української вишивки 'Вузлик до вузлика'. Ми завжди раді відповісти на ваші запитання та обговорити індивідуальне замовлення.";
   const _canonicalUrl = (typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com') + '/contacts';
   const _baseUrl = typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com';
-  const _datePublished = "2024-05-23"; 
-  const _dateModified = new Date().toISOString().split('T')[0]; 
+  const _datePublished = "2024-05-23";
+  const _dateModified = new Date().toISOString().split('T')[0];
 
-  const graph = [];
-
-  graph.push({
-    "@type": "ContactPage",
-    "@id": _canonicalUrl,
-    "url": _canonicalUrl,
-    "name": _pageTitle,
-    "description": _pageDescription,
-    "inLanguage": "uk",
-    "datePublished": _datePublished,
-    "dateModified": _dateModified,
-    "isPartOf": {
-      "@type": "WebSite",
-      "@id": _baseUrl + "/#website" 
+  const graph = [
+    {
+      "@type": "ContactPage",
+      "@id": _canonicalUrl,
+      "url": _canonicalUrl,
+      "name": _pageTitle,
+      "description": _pageDescription,
+      "inLanguage": "uk",
+      "datePublished": _datePublished,
+      "dateModified": _dateModified,
+      "isPartOf": { "@type": "WebSite", "@id": _baseUrl + "/#website" },
+      "breadcrumb": { "@id": _canonicalUrl + "#breadcrumb" },
+      "mainEntity": { "@id": _baseUrl + "/#organization" },
+      "publisher": { "@id": _baseUrl + "/#organization" }
     },
-    "breadcrumb": {
-      "@id": _canonicalUrl + "#breadcrumb" 
+    {
+      "@type": "BreadcrumbList",
+      "@id": _canonicalUrl + "#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Головна", "item": _baseUrl + "/" },
+        { "@type": "ListItem", "position": 2, "name": "Контакти", "item": _canonicalUrl }
+      ]
     },
-    "mainEntity": {
-      "@id": _baseUrl + "/#organization" 
-    },
-    "publisher": { "@id": _baseUrl + "/#organization" }
-  });
-
-  graph.push({
-    "@type": "BreadcrumbList",
-    "@id": _canonicalUrl + "#breadcrumb",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Головна",
-        "item": _baseUrl + "/"
+    {
+      "@type": "Store",
+      "@id": _baseUrl + "/#organization",
+      "name": "Вузлик до вузлика",
+      "url": _baseUrl + "/",
+      "logo": _baseUrl + "/images/logo.webp",
+      "image": _baseUrl + "/images/og-image.jpg",
+      "description": "Майстерня унікальної української вишивки ручної роботи.",
+      "email": "info@vuzlyk.com",
+      "telephone": "+380632840321",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Бровари",
+        "addressRegion": "Київська область",
+        "addressCountry": "UA"
       },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Контакти",
-        "item": _canonicalUrl
-      }
-    ]
-  });
-  
-  const organizationStore = {
-    "@type": "Store", 
-    "@id": _baseUrl + "/#organization", 
-    "name": "Вузлик до вузлика",
-    "url": _baseUrl + "/",
-    "logo": _baseUrl + "/images/logo.webp",
-    "image": _baseUrl + "/images/og-image.jpg", 
-    "description": "Майстерня унікальної української вишивки ручної роботи.",
-    "email": "info@vuzlyk.com",
-    "telephone": "+380632840321",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Бровари",
-      "addressRegion": "Київська область",
-      "addressCountry": "UA"
-    },
-    "contactPoint": [
-      {
+      "contactPoint": [{
         "@type": "ContactPoint",
-        "contactType": "Customer Service", 
+        "contactType": "Customer Service",
         "telephone": "+380632840321",
         "email": "info@vuzlyk.com",
-        "areaServed": "UA",     
+        "areaServed": "UA",
         "availableLanguage": ["Ukrainian", "English"],
-        "hoursAvailable": [ 
-          {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-            "opens": "09:00",
-            "closes": "20:00"
-          }
-        ]
-      }
-    ],
-    "founder": {
-        "@type": "Person",
-        "@id": _baseUrl + "/#valentyna_yurchenko" 
+        "hoursAvailable": [{
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "09:00",
+          "closes": "20:00"
+        }]
+      }],
+      "founder": { "@type": "Person", "@id": _baseUrl + "/#valentyna_yurchenko" },
+      "openingHours": "Mo-Su 09:00-20:00",
+      "sameAs": [
+        "https://www.instagram.com/valentyna_embroidery/",
+        "https://www.facebook.com/valentina.yurchenko",
+        "https://www.pinterest.com/valentyna_embroidery/"
+      ]
     },
-    "openingHours": "Mo-Su 09:00-20:00", 
-    "sameAs": [ 
-      "https://www.instagram.com/valentyna_embroidery/", 
-      "https://www.facebook.com/valentina.yurchenko", 
-      "https://www.pinterest.com/valentyna_embroidery/"  
-    ]
-  };
-  graph.push(organizationStore);
-
-  const webSite = {
-    "@type": "WebSite",
-    "@id": _baseUrl + "/#website",
-    "url": _baseUrl + "/",
-    "name": "Вузлик до вузлика",
-    "publisher": {
-      "@id": _baseUrl + "/#organization"
-    },
-    "inLanguage": "uk"
-  };
-  graph.push(webSite);
+    {
+      "@type": "WebSite",
+      "@id": _baseUrl + "/#website",
+      "url": _baseUrl + "/",
+      "name": "Вузлик до вузлика",
+      "publisher": { "@id": _baseUrl + "/#organization" },
+      "inLanguage": "uk"
+    }
+  ];
 %>
 <%- JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 0) %>
 </script>
@@ -174,9 +104,14 @@
     <main class="contacts-page-main">
         <section class="contacts-hero">
             <div class="container text-center">
-                <span class="section-eyebrow" data-aos="fade-down">Ми на зв'язку</span>
-                <h1 class="page-title" data-aos="fade-up">Зв'яжіться з нами</h1>
-                <p class="contacts-subtitle" data-aos="fade-up" data-aos-delay="100">Ми завжди раді вашим запитанням, ідеям для індивідуальних вишивок та замовленням!</p>
+                <nav class="contacts-breadcrumbs" aria-label="Хлібні крихти">
+                    <a href="/">Головна</a>
+                    <span>/</span>
+                    <span aria-current="page">Контакти</span>
+                </nav>
+                <span class="section-eyebrow">Ми на зв'язку</span>
+                <h1 class="page-title">Зв'яжіться з нами</h1>
+                <p class="contacts-subtitle">Ми завжди раді вашим запитанням, ідеям для індивідуальних вишивок та замовленням!</p>
             </div>
         </section>
 
@@ -185,13 +120,23 @@
                 <div class="contact-details-grid">
                     <div class="contact-info-block" data-aos="fade-right">
                         <h2 class="contact-block-title">Наша Майстерня</h2>
-                        
+
+                        <div class="response-time-badge">
+                            <span class="response-dot"></span>
+                            <span>Зазвичай відповідаємо протягом 1 години</span>
+                        </div>
+
                         <div class="contact-info-list">
                             <div class="contact-info-item">
                                 <div class="contact-icon-box"><i class="fas fa-phone-alt"></i></div>
                                 <div class="contact-info-text">
-                                    <span class="contact-label">Телефон</span>
-                                    <a href="tel:+380632840321" class="contact-phone-highlight">+380 63 284 03 21</a>
+                                    <span class="contact-label">Телефон / Viber / Telegram</span>
+                                    <div class="contact-copy-row">
+                                        <a href="tel:+380632840321" class="contact-phone-highlight">+380 63 284 03 21</a>
+                                        <button type="button" class="copy-contact-btn" data-copy="+380632840321" title="Скопіювати номер" aria-label="Скопіювати номер телефону">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -199,7 +144,12 @@
                                 <div class="contact-icon-box"><i class="fas fa-envelope"></i></div>
                                 <div class="contact-info-text">
                                     <span class="contact-label">Електронна пошта</span>
-                                    <a href="mailto:info@vuzlyk.com">info@vuzlyk.com</a>
+                                    <div class="contact-copy-row">
+                                        <a href="mailto:info@vuzlyk.com">info@vuzlyk.com</a>
+                                        <button type="button" class="copy-contact-btn" data-copy="info@vuzlyk.com" title="Скопіювати email" aria-label="Скопіювати електронну пошту">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -215,11 +165,11 @@
                                 <div class="contact-icon-box"><i class="fas fa-clock"></i></div>
                                 <div class="contact-info-text">
                                     <span class="contact-label">Графік роботи</span>
-                                    <span>Пн–Нд: 9:00 – 20:00 (Онлайн-замовлення 24/7)</span>
+                                    <span>Пн–Нд: 9:00 – 20:00 (Онлайн 24/7)</span>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="social-contact-wrap">
                             <h3 class="social-title">Слідкуйте за новими роботами:</h3>
                             <div class="social-icons-contact">
@@ -230,15 +180,28 @@
                         </div>
                     </div>
 
-                    <div class="contact-form-block" data-aos="fade-left" data-aos-delay="150">
+                    <div class="contact-form-block" data-aos="fade-left" data-aos-delay="120">
                         <h2 class="contact-block-title">Напишіть Нам</h2>
+
                         <% if (query && query.success === 'true') { %>
                             <div class="alert alert-success">Ваше повідомлення успішно відправлено! Ми зв'яжемося з вами найближчим часом.</div>
                         <% } %>
                         <% if (query && query.error) { %>
-                            <div class="alert alert-danger"><%= decodeURIComponent(query.error) %></div>
+                            <div class="alert alert-danger"><%= query.error %></div>
                         <% } %>
-                        <form action="/contacts/send" method="POST" class="contact-form">
+
+                        <!-- Швидкий вибір теми -->
+                        <div class="quick-topics-wrap">
+                            <span class="quick-topics-label">Швидкий вибір теми:</span>
+                            <div class="quick-topics-list">
+                                <button type="button" class="topic-chip" data-topic="Індивідуальна вишивка">Індивідуальна вишивка</button>
+                                <button type="button" class="topic-chip" data-topic="Запитання по замовленню">По замовленню</button>
+                                <button type="button" class="topic-chip" data-topic="Корпоративні або оптові подарунки">Корпоративні подарунки</button>
+                                <button type="button" class="topic-chip" data-topic="Міжнародна доставка">Доставка за кордон</button>
+                            </div>
+                        </div>
+
+                        <form action="/contacts/send" method="POST" class="contact-form" id="contactForm">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <div class="form-row-two">
                                 <div class="form-group">
@@ -269,8 +232,10 @@
                             </div>
                             <% } %>
 
-                            <div class="form-group">
-                                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Відправити повідомлення <i class="fa-solid fa-paper-plane"></i></button>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <button type="submit" class="btn btn-primary btn-lg" id="contactSubmitBtn" style="width: 100%;">
+                                    Відправити повідомлення <i class="fa-solid fa-paper-plane"></i>
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -282,13 +247,61 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof AOS !== 'undefined') {
             AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 50 });
         }
+
+        // Швидкі чіпи вибору теми
+        const subjectInput = document.getElementById('subject');
+        const messageInput = document.getElementById('message');
+        document.querySelectorAll('.topic-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('is-active'));
+                chip.classList.add('is-active');
+                if (subjectInput) subjectInput.value = chip.dataset.topic;
+                if (messageInput) messageInput.focus();
+            });
+        });
+
+        // Копіювання телефону / email в 1 клік
+        document.querySelectorAll('.copy-contact-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const value = btn.dataset.copy;
+                if (!value || !navigator.clipboard) return;
+                try {
+                    await navigator.clipboard.writeText(value);
+                    const icon = btn.querySelector('i');
+                    btn.classList.add('is-copied');
+                    if (icon) icon.className = 'fa-solid fa-check';
+                    setTimeout(() => {
+                        btn.classList.remove('is-copied');
+                        if (icon) icon.className = 'fa-regular fa-copy';
+                    }, 1800);
+                } catch (e) {}
+            });
+        });
+
+        // Захист від подвійної відправки
+        const contactForm = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('contactSubmitBtn');
+        if (contactForm && submitBtn) {
+            contactForm.addEventListener('submit', () => {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+        }
     });
     </script>
+    <% if (query && query.success === 'true') { %>
+    <%# Конверсія для Google Analytics: успішно відправлене повідомлення з форми контактів %>
+    <script>
+        if (typeof gtag === 'function') {
+            gtag('event', 'generate_lead', { lead_source: 'contact_form' });
+        }
+    </script>
+    <% } %>
 </body>
 </html>

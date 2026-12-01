@@ -1,24 +1,12 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Підтвердження Email - Вузлик до вузлика</title>
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <%- include('partials/head', { head: {
+        title: "Підтвердження Email — Вузлик до вузлика",
+        robots: "noindex, nofollow",
+        styles: ['/css/auth.css', '/css/verification-page.css']
+    } }) %>
 
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/auth.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/verification-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <%- include('partials/header') %>
@@ -31,13 +19,19 @@
                     <h1 class="section-title text-center">Підтвердження Реєстрації</h1>
                 </div>
 
-                <% if (typeof error !== 'undefined' && error) { %>
-                    <div class="alert alert-danger" role="alert">
-                       <%= error %>
+                <% if (typeof success !== 'undefined' && success) { %>
+                    <div class="alert alert-success" role="status">
+                        <%= success %>
                     </div>
                 <% } %>
 
-                <form action="/verify-code" method="POST" class="auth-form">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="alert alert-danger" role="alert">
+                        <%= error %>
+                    </div>
+                <% } %>
+
+                <form action="/verify-code" method="POST" class="auth-form" id="verifyCodeForm">
                     <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <% } %>
@@ -65,21 +59,24 @@
                             placeholder="000000"
                             required
                             maxlength="6"
-                            pattern="\d{6}" 
-                            inputmode="numeric" 
+                            pattern="\d{6}"
+                            inputmode="numeric"
                             autocomplete="one-time-code"
                             aria-required="true"
                             aria-label="6-значний код підтвердження"
+                            autofocus
                         >
                     </div>
 
                     <div class="form-group text-center">
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">Підтвердити <i class="fa-solid fa-check"></i></button>
+                        <button type="submit" class="btn btn-primary" id="verifySubmitBtn" style="width: 100%;">
+                            Підтвердити <i class="fa-solid fa-check"></i>
+                        </button>
                     </div>
 
                     <div class="verification-links text-center">
                         <p class="mt-3">
-                            <a href="/resend-verification?email=<%= encodeURIComponent(email) %>" class="register">Надіслати код ще раз</a>
+                            <a href="/resend-verification" class="register">Надіслати код ще раз</a>
                         </p>
                         <p class="mt-3" style="margin-bottom: 0;">
                             <a href="/register" class="back-link"><i class="fa-solid fa-arrow-left"></i> Повернутися до реєстрації</a>
@@ -93,5 +90,24 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeInput = document.getElementById('code');
+        const verifyForm = document.getElementById('verifyCodeForm');
+        const submitBtn = document.getElementById('verifySubmitBtn');
+
+        if (codeInput) {
+            codeInput.addEventListener('input', () => {
+                codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+            });
+        }
+        if (verifyForm && submitBtn) {
+            verifyForm.addEventListener('submit', () => {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+        }
+    });
+    </script>
 </body>
 </html>

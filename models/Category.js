@@ -13,7 +13,13 @@ const categorySchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
-    description: { 
+    description: {
+        type: String,
+        trim: true
+    },
+    // SEO-текст під сіткою товарів на сторінці категорії (HTML). Якщо порожній —
+    // використовується стандартний текст з config/categorySeoTexts.js
+    seoText: {
         type: String,
         trim: true
     },

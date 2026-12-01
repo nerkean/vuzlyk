@@ -1,36 +1,29 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Результати пошуку: "<%= query %>" | Вузлик до вузлика</title>
-    <meta name="robots" content="noindex, follow">
+    <%- include('partials/head', { head: {
+        title: `Результати пошуку: "${query}" — Вузлик до вузлика`,
+        robots: "noindex, follow",
+        styles: ['/css/search-results.css'],
+        aos: true
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/search-results.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
 </head>
 <body class="search-page-body">
     <%- include('partials/header') %>
 
     <main class="search-page-main">
         <div class="container sr-container">
+            <nav class="sr-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <span aria-current="page">Пошук</span>
+            </nav>
 
-            <header class="sr-header" data-aos="fade-down">
+            <header class="sr-header">
                 <span class="section-eyebrow">Пошук по майстерні</span>
                 <h1 class="sr-title">Результати пошуку</h1>
-                
+
                 <form action="/search" method="GET" class="sr-inline-search-form">
                     <input type="search" name="q" value="<%= query %>" placeholder="Введіть назву вишивки або тему..." required>
                     <button type="submit" class="btn btn-primary">Знайти <i class="fa-solid fa-magnifying-glass"></i></button>
@@ -47,13 +40,13 @@
             <% if (typeof products !== 'undefined' && products.length > 0) { %>
                 <section class="sr-section" data-aos="fade-up">
                     <h2 class="sr-section-title">Вироби в каталозі <span class="badge"><%= products.length %></span></h2>
-                    
+
                     <div class="sr-grid products-grid">
                         <% products.forEach(product => { %>
                             <article class="sr-card product-card">
-                                <a href="/product/<%= product._id %>" class="sr-card-link">
+                                <a href="/product/<%= product.slug || product._id %>" class="sr-card-link">
                                     <div class="sr-card-image-wrap">
-                                        <% 
+                                        <%
                                             let imgSrc = '/images/placeholder.svg';
                                             if (product.images && product.images.length > 0) {
                                                 const imgSet = product.images[0];
@@ -62,8 +55,8 @@
                                                 else if (imgSet.thumb && imgSet.thumb.url) imgSrc = imgSet.thumb.url;
                                             }
                                         %>
-                                        <img src="<%= imgSrc %>" alt="<%= product.name %>" loading="lazy" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
-                                        
+                                        <img src="<%= cldImg(imgSrc, 480) %>" alt="<%= product.name %>" loading="lazy" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
+
                                         <% if (product.status === 'В наявності') { %>
                                             <span class="sr-status-badge instock">В наявності</span>
                                         <% } else if (product.status === 'Під замовлення') { %>
@@ -93,15 +86,13 @@
             <% if (typeof posts !== 'undefined' && posts.length > 0) { %>
                 <section class="sr-section" data-aos="fade-up" data-aos-delay="100">
                     <h2 class="sr-section-title">Статті в блозі <span class="badge"><%= posts.length %></span></h2>
-                    
+
                     <div class="sr-grid blog-grid">
                         <% posts.forEach(post => { %>
                             <article class="sr-card blog-card">
                                 <a href="/blog/<%= post.slug %>" class="sr-card-link">
                                     <div class="sr-card-image-wrap">
-                                        <% 
-                                            let postImg = post.imageUrl || (post.image && post.image.url) || '/images/placeholder.svg';
-                                        %>
+                                        <% const postImg = post.imageUrl || (post.image && post.image.url) || '/images/placeholder.svg'; %>
                                         <img src="<%= postImg %>" alt="<%= post.title %>" loading="lazy" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
                                     </div>
                                     <div class="sr-card-content">
@@ -128,17 +119,24 @@
                     <div class="sr-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
                     <h2>Нічого не знайдено</h2>
                     <p>На жаль, за запитом <strong class="sr-query-highlight">«<%= query %>»</strong> ми не знайшли жодного виробу чи статті.</p>
-                    <p class="sr-empty-hint">Спробуйте змінити ключове слово або перегляньте всі наші роботи в каталозі.</p>
+                    <p class="sr-empty-hint">Спробуйте інше ключове слово або перейдіть одразу до популярних розділів:</p>
+
+                    <div class="sr-suggested-cats">
+                        <a href="/catalog/vyshyti-kartyny">Вишиті картини</a>
+                        <a href="/catalog/avtorskyi-odiah">Авторський одяг</a>
+                        <a href="/catalog/shopery-ta-sumky">Шопери та сумки</a>
+                        <a href="/catalog/vyshyti-prykrasy">Вишиті прикраси</a>
+                    </div>
+
                     <a href="/catalog" class="btn btn-primary btn-lg">Перейти в каталог <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             <% } %>
-
         </div>
     </main>
 
     <%- include('partials/footer') %>
-    
-    <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script>
+
+    <script src="/vendor/aos/aos.js" defer></script>
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

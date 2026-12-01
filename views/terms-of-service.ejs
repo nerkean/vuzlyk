@@ -1,64 +1,69 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%
-        const pageTitle = "Умови Обслуговування - Вузлик до вузлика";
+        const pageTitle = "Умови Обслуговування — Вузлик до вузлика";
         const pageDescription = "Ознайомтеся з умовами обслуговування інтернет-магазину Вузлик до вузлика. Деталі замовлення, оплати, доставки, повернення та інші важливі положення.";
-        const pageUrlPath = "/terms";
-        const baseUrl = process.env.BASE_URL || 'https://vuzlyk.com';
-        const canonicalUrl = new URL(pageUrlPath, baseUrl).href;
+        const _baseUrl = (typeof baseUrl === 'string' && baseUrl) ? baseUrl : 'https://vuzlyk.com';
+        const canonicalUrl = new URL('/terms', _baseUrl).href;
         const dateModified = "2025-04-21";
         const datePublished = "2025-04-21";
     %>
 
-    <title><%= pageTitle %></title>
-    <meta name="description" content="<%= pageDescription %>">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<%= canonicalUrl %>" />
+    <%- include('partials/head', { head: {
+        title: (pageTitle),
+        description: (pageDescription),
+        robots: "index, follow",
+        canonical: (canonicalUrl),
+        styles: ['/css/legal-page.css']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/legal-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <%- include('partials/header') %>
 
     <main class="legal-page-main">
         <div class="container">
+            <nav class="legal-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <span aria-current="page">Умови Обслуговування</span>
+            </nav>
+
             <div class="legal-header text-center">
                 <span class="section-eyebrow">Правила та положення</span>
                 <h1 class="page-title">Умови Обслуговування</h1>
                 <p class="last-updated">Дата останнього оновлення: <time datetime="<%= dateModified %>"><%= new Date(dateModified).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) %></time></p>
             </div>
 
+            <nav class="legal-toc" aria-label="Зміст документа">
+                <a href="#terms-1">1. Загальні</a>
+                <a href="#terms-2">2. Товари</a>
+                <a href="#terms-3">3. Замовлення</a>
+                <a href="#terms-4">4. Ціна та оплата</a>
+                <a href="#terms-5">5. Доставка</a>
+                <a href="#terms-6">6. Повернення</a>
+                <a href="#terms-7">7. Права</a>
+                <a href="#terms-8">8. Відповідальність</a>
+                <a href="#terms-10">10. Контакти</a>
+            </nav>
+
             <div class="legal-card">
-                <section>
+                <section id="terms-1">
                     <h2>1. Загальні положення</h2>
-                    <p>Ці Умови Обслуговування (далі – «Умови») регулюють використання веб-сайту <a href="<%= baseUrl %>"><%= baseUrl %></a> (далі – «Сайт»), що керується ФОП Юрченко Валентина Петрівна (далі – «Продавець», «ми»).</p>
+                    <p>Ці Умови Обслуговування (далі – «Умови») регулюють використання веб-сайту <a href="<%= _baseUrl %>"><%= _baseUrl %></a> (далі – «Сайт»), що керується ФОП Юрченко Валентина Петрівна (далі – «Продавець», «ми»).</p>
                     <p>Відвідуючи Сайт та/або роблячи замовлення, ви (далі – «Користувач», «Покупець») погоджуєтесь дотримуватися цих Умов. Якщо ви не погоджуєтесь з будь-якою частиною Умов, будь ласка, не використовуйте Сайт.</p>
                 </section>
 
-                <section>
+                <section id="terms-2">
                     <h2>2. Предмет Умов (Товари)</h2>
                     <p>Продавець пропонує до продажу вироби ручної роботи – вишивку (далі – «Товари»), представлені на Сайті.</p>
                     <p>Продавець докладає зусиль для максимально точного відображення кольорів та зовнішнього вигляду Товарів. Однак, через особливості ручної роботи та налаштування моніторів, фактичний вигляд Товару може незначно відрізнятися від зображення на Сайті.</p>
                     <p>Описи Товарів, включаючи розміри, надаються для ознайомлення. Продавець залишає за собою право змінювати асортимент та описи Товарів без попереднього повідомлення.</p>
                 </section>
 
-                <section>
+                <section id="terms-3">
                     <h2>3. Оформлення Замовлення</h2>
                     <p>Для оформлення замовлення Покупець надає актуальну та достовірну інформацію (контактні дані, адресу доставки).</p>
                     <p>Після оформлення замовлення на Сайті з Покупцем зв'язується представник Продавця.</p>
@@ -66,7 +71,7 @@
                     <p>Для індивідуальних замовлень («Своя вишивка») умови та терміни виготовлення узгоджуються окремо.</p>
                 </section>
 
-                <section>
+                <section id="terms-4">
                     <h2>4. Ціна та Оплата</h2>
                     <p>На Сайті вказується орієнтовна вартість Товарів у гривнях (UAH). Остаточна ціна може відрізнятися залежно від побажань Покупця щодо індивідуального дизайну, матеріалів, розміру тощо.</p>
                     <p>Після оформлення замовлення Продавець зв'язується з Покупцем для уточнення деталей, у тому числі щодо остаточної вартості та способу оплати.</p>
@@ -74,7 +79,7 @@
                     <p>Замовлення вважається прийнятим до виконання лише після підтвердження оплати Продавцем.</p>
                 </section>
 
-                <section>
+                <section id="terms-5">
                     <h2>5. Доставка</h2>
                     <p>Доставка здійснюється по території України службами Нова Пошта та Укрпошта, а також можливий самовивіз у м. Бровари за попередньою домовленістю.</p>
                     <p>Вартість доставки оплачується Покупцем згідно з тарифами обраної служби доставки, окрім випадків самовивозу.</p>
@@ -82,7 +87,7 @@
                     <p>Покупець зобов'язаний перевірити цілісність упаковки та Товару при отриманні.</p>
                 </section>
 
-                <section>
+                <section id="terms-6">
                     <h2>6. Повернення та Обмін</h2>
                     <p>Ми прагнемо, щоб ви були задоволені покупкою у нашій майстерні. Враховуючи характер ручної роботи, просимо ознайомитись з умовами повернення:</p>
                     <ul>
@@ -93,30 +98,35 @@
                     </ul>
                 </section>
 
-                <section>
+                <section id="terms-7">
                     <h2>7. Інтелектуальна власність</h2>
                     <p>Весь контент Сайту, включаючи тексти, зображення, дизайн, логотипи, є інтелектуальною власністю Продавця. Копіювання та використання матеріалів без згоди Продавця заборонено.</p>
                 </section>
 
-                <section>
+                <section id="terms-8">
                     <h2>8. Відповідальність Сторін</h2>
                     <p>Продавець не несе відповідальності за непрямі збитки або упущену вигоду Покупця.</p>
                     <p>Покупець несе відповідальність за достовірність наданої ним інформації при оформленні замовлення.</p>
                     <p>Якщо Покупець створює обліковий запис на Сайті, він несе відповідальність за збереження конфіденційності свого пароля та за всі дії, що відбуваються під його обліковим записом.</p>
                 </section>
 
-                <section>
+                <section id="terms-9">
                     <h2>9. Зміни до Умов</h2>
                     <p>Продавець залишає за собою право вносити зміни до цих Умов у будь-який час. Зміни набувають чинності з моменту їх публікації на Сайті. Продовження використання Сайту після внесення змін означає згоду Користувача з оновленими Умовами.</p>
                 </section>
 
-                <section>
+                <section id="terms-10">
                     <h2>10. Контактна інформація</h2>
                     <p>З усіх питань, пов'язаних з цими Умовами, звертайтесь:</p>
                     <p>Телефон: <a href="tel:+380632840321">+380 63 284 03 21</a></p>
                     <p>Email: <a href="mailto:info@vuzlyk.com">info@vuzlyk.com</a></p>
                     <p>ФОП Юрченко Валентина Петрівна</p>
                 </section>
+            </div>
+
+            <div class="legal-footer-nav">
+                <a href="/privacy-policy" class="btn btn-secondary">Політика конфіденційності <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="/contacts" class="btn btn-tertiary">Задати питання</a>
             </div>
         </div>
     </main>
@@ -125,11 +135,11 @@
 <%
   const graph = [
     {
-      "@type": "Store", 
-      "@id": baseUrl + "/#organization", 
+      "@type": "Store",
+      "@id": _baseUrl + "/#organization",
       "name": "Вузлик до вузлика",
-      "url": baseUrl + "/",
-      "logo": baseUrl + "/images/logo.webp", 
+      "url": _baseUrl + "/",
+      "logo": _baseUrl + "/images/logo.webp",
       "email": "info@vuzlyk.com",
       "telephone": "+380632840321",
       "address": {
@@ -141,21 +151,21 @@
     },
     {
       "@type": "WebPage",
-      "@id": canonicalUrl, 
+      "@id": canonicalUrl,
       "url": canonicalUrl,
       "name": pageTitle,
       "description": pageDescription,
       "inLanguage": "uk",
       "datePublished": datePublished,
       "dateModified": dateModified,
-      "publisher": { "@id": baseUrl + "/#organization" },
-      "author": { "@id": baseUrl + "/#organization" },
+      "publisher": { "@id": _baseUrl + "/#organization" },
+      "author": { "@id": _baseUrl + "/#organization" },
       "isPartOf": {
         "@type": "WebSite",
-        "@id": baseUrl + "/#website", 
-        "url": baseUrl + "/",
+        "@id": _baseUrl + "/#website",
+        "url": _baseUrl + "/",
         "name": "Вузлик до вузлика",
-        "publisher": { "@id": baseUrl + "/#organization" }
+        "publisher": { "@id": _baseUrl + "/#organization" }
       },
       "breadcrumb": { "@id": canonicalUrl + "#breadcrumb" }
     },
@@ -163,7 +173,7 @@
       "@type": "BreadcrumbList",
       "@id": canonicalUrl + "#breadcrumb",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Головна", "item": baseUrl + "/" },
+        { "@type": "ListItem", "position": 1, "name": "Головна", "item": _baseUrl + "/" },
         { "@type": "ListItem", "position": 2, "name": "Умови Обслуговування", "item": canonicalUrl }
       ]
     }

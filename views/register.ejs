@@ -1,40 +1,15 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%- include('partials/head', { head: {
+        title: "Реєстрація — Вузлик до вузлика",
+        description: "Створення нового облікового запису на сайті Вузлик до вузлика для замовлення унікальної вишивки ручної роботи.",
+        robots: "noindex, nofollow",
+        styles: ['/css/auth.css']
+    } }) %>
 
-    <title>Реєстрація - Вузлик до вузлика</title>
-    <meta name="description" content="Створення нового облікового запису на сайті Вузлик до вузлика для замовлення унікальної вишивки ручної роботи.">
-    <meta name="robots" content="noindex, nofollow">
-
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/auth.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-
     <%- include('partials/header', { cartItemCount: typeof cartItemCount !== 'undefined' ? cartItemCount : 0 }) %>
 
     <main>
@@ -55,22 +30,29 @@
                     </div>
                 <% } %>
 
-                <form action="/register" method="POST" class="auth-form" novalidate>
+                <form action="/register" method="POST" class="auth-form" id="registerForm" novalidate>
                     <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <% } %>
 
                     <div class="form-group">
                         <label for="name">Ваше ім'я</label>
-                        <input type="text" id="name" name="name" class="form-control" placeholder="Ім'я" value="<%= typeof name !== 'undefined' ? name : '' %>" required aria-required="true">
+                        <input type="text" id="name" name="name" class="form-control" placeholder="Ім'я" autocomplete="name" value="<%= typeof name !== 'undefined' ? name : '' %>" required aria-required="true">
                     </div>
+
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" class="form-control" placeholder="example@mail.com" value="<%= typeof email !== 'undefined' ? email : '' %>" required aria-required="true" inputmode="email">
+                        <input type="email" id="email" name="email" class="form-control" placeholder="example@mail.com" autocomplete="email" value="<%= typeof email !== 'undefined' ? email : '' %>" required aria-required="true" inputmode="email">
                     </div>
+
                     <div class="form-group">
                         <label for="password">Пароль</label>
-                        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required minlength="5" aria-required="true" aria-describedby="password-strength-feedback password-requirements">
+                        <div class="password-input-wrap">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" autocomplete="new-password" required minlength="5" aria-required="true" aria-describedby="password-strength-feedback password-requirements">
+                            <button type="button" class="password-toggle-btn" data-target="password" aria-label="Показати пароль" title="Показати пароль">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
 
                         <div class="password-strength-needle-meter mt-2" id="password-strength-feedback" role="status" aria-live="polite">
                             <div class="stitch-segments" aria-hidden="true">
@@ -88,6 +70,7 @@
                             </div>
                             <span id="password-strength-text" class="form-text text-muted"></span>
                         </div>
+
                         <div id="password-requirements" class="password-reqs mt-2">
                             <ul role="list">
                                 <li id="req-length" class="invalid"><span class="req-text">Мінімум 5 символів</span></li>
@@ -96,12 +79,22 @@
                             </ul>
                         </div>
                     </div>
+
                     <div class="form-group">
                         <label for="confirmPassword">Підтвердіть Пароль</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="••••••••" required minlength="5" aria-required="true">
+                        <div class="password-input-wrap">
+                            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="••••••••" autocomplete="new-password" required minlength="5" aria-required="true">
+                            <button type="button" class="password-toggle-btn" data-target="confirmPassword" aria-label="Показати пароль" title="Показати пароль">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        <small id="confirmPasswordHint" class="password-match-hint" aria-live="polite"></small>
                     </div>
+
                     <div class="form-group text-center">
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">Зареєструватися <i class="fa-solid fa-user-plus"></i></button>
+                        <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width: 100%;">
+                            Зареєструватися <i class="fa-solid fa-user-plus"></i>
+                        </button>
                     </div>
 
                     <div class="divider-or">або</div>
@@ -130,6 +123,51 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="/js/password-validation.js" defer></script>
+    <script src="/js/password-validation.js?v=<%= appVersion %>" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                if (!input) return;
+                const isPwd = input.type === 'password';
+                input.type = isPwd ? 'text' : 'password';
+                btn.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+                btn.setAttribute('aria-label', isPwd ? 'Сховати пароль' : 'Показати пароль');
+            });
+        });
+
+        const pwd = document.getElementById('password');
+        const confirmPwd = document.getElementById('confirmPassword');
+        const hint = document.getElementById('confirmPasswordHint');
+        if (pwd && confirmPwd && hint) {
+            const checkMatch = () => {
+                if (!confirmPwd.value) {
+                    hint.textContent = '';
+                    hint.className = 'password-match-hint';
+                    return;
+                }
+                if (pwd.value === confirmPwd.value) {
+                    hint.innerHTML = '<i class="fa-solid fa-check"></i> Паролі збігаються';
+                    hint.className = 'password-match-hint is-match';
+                } else {
+                    hint.innerHTML = '<i class="fa-solid fa-xmark"></i> Паролі не збігаються';
+                    hint.className = 'password-match-hint is-mismatch';
+                }
+            };
+            pwd.addEventListener('input', checkMatch);
+            confirmPwd.addEventListener('input', checkMatch);
+        }
+
+        const form = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('registerSubmitBtn');
+        if (form && submitBtn) {
+            form.addEventListener('submit', () => {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+        }
+    });
+    </script>
 </body>
 </html>

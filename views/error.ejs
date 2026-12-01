@@ -1,31 +1,32 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Помилка' %> - Вузлик</title>
-    <meta name="robots" content="noindex, nofollow">
-    
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
+    <%- include('partials/head', { head: {
+        title: `${typeof pageTitle !== 'undefined' ? pageTitle : 'Помилка'} — Вузлик до вузлика`,
+        robots: "noindex, nofollow",
+        styles: ['/css/500.css']
+    } }) %>
 
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/500.css?v=<%= appVersion %>"> 
 </head>
 <body>
     <%- include('partials/header') %>
 
     <main class="error-500-page">
-        <div class="error-container">
+        <div class="container error-container">
+            <span class="error-badge">✦ Увага ✦</span>
             <h1 class="error-heading"><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Щось пішло не так' %></h1>
-            <p class="error-message"><%= typeof message !== 'undefined' ? message : 'На жаль, сталася несподівана помилка.' %></p>
-            <a href="javascript:history.back()" class="btn btn-primary error-home-link">Повернутися назад</a>
+            <div class="error-message">
+                <p><%= typeof message !== 'undefined' ? message : 'На жаль, сталася несподівана помилка.' %></p>
+            </div>
+            <div class="error-actions">
+                <button type="button" onclick="history.back()" class="btn btn-primary error-home-link">Повернутися назад <i class="fa-solid fa-arrow-left"></i></button>
+                <a href="/" class="btn btn-secondary">На Головну</a>
+            </div>
         </div>
     </main>
 
     <%- include('partials/footer') %>
+
+    <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
 </body>
 </html>

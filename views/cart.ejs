@@ -1,34 +1,43 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ваш кошик - Вузлик до вузлика</title>
-    <meta name="description" content="Перегляд та керування товарами у вашому кошику в майстерні Вузлик до вузлика.">
-    <meta name="robots" content="noindex">
+    <%- include('partials/head', { head: {
+        title: "Ваш кошик — Вузлик до вузлика",
+        description: "Перегляд та керування товарами у вашому кошику в майстерні Вузлик до вузлика.",
+        robots: "noindex",
+        styles: ['/css/cart-page.css']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/cart-page.css?v=<%= appVersion %>">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
+    <% const _cartCustomId = typeof customProductId !== 'undefined' ? customProductId : process.env.CUSTOM_PRODUCT_ID; %>
     <%- include('partials/header') %>
 
     <main class="cart-page-main">
         <div class="container">
-            <span class="section-eyebrow text-center" style="display: table; margin: 0 auto 10px;">Покупки</span>
-            <h1 class="page-title">Ваш кошик</h1>
+            <% if (cartItems && cartItems.length > 0) { %>
+                <div class="cart-progress" aria-label="Етапи замовлення">
+                    <div class="cart-progress-step is-current">
+                        <span class="cart-progress-dot">1</span>
+                        <span>Кошик</span>
+                    </div>
+                    <span class="cart-progress-line"></span>
+                    <div class="cart-progress-step">
+                        <span class="cart-progress-dot">2</span>
+                        <span>Оформлення</span>
+                    </div>
+                    <span class="cart-progress-line"></span>
+                    <div class="cart-progress-step">
+                        <span class="cart-progress-dot">3</span>
+                        <span>Підтвердження</span>
+                    </div>
+                </div>
+            <% } %>
+
+            <div class="text-center">
+                <span class="section-eyebrow">Покупки</span>
+                <h1 class="page-title">Ваш кошик</h1>
+            </div>
 
             <% if (cartItems && cartItems.length > 0) { %>
                 <div class="cart-content">
@@ -42,9 +51,10 @@
                         </div>
 
                         <% cartItems.forEach(item => { %>
+                            <% const itemHref = `/product/${item.slug || item.productId}`; %>
                             <div class="cart-item" data-product-id="<%= item.productId %>">
                                 <div class="cart-item-image">
-                                    <a href="/product/<%= item.productId %>">
+                                    <a href="<%= itemHref %>">
                                         <img src="<%= item.image %>"
                                              alt="<%= item.name %>"
                                              width="100"
@@ -55,20 +65,24 @@
                                 </div>
                                 <div class="cart-item-details">
                                     <h2 class="item-name">
-                                        <a href="/product/<%= item.productId %>"><%= item.name %></a>
+                                        <a href="<%= itemHref %>"><%= item.name %></a>
                                     </h2>
-                                    <% if (item.attributes) { %> <p class="item-attributes"><%= item.attributes %></p> <% } %>
-                                    <% if (item.productId === process.env.CUSTOM_PRODUCT_ID) { %> <p class="item-attributes">Індивідуальне замовлення</p> <% } %>
+                                    <% if (item.attributes) { %>
+                                        <p class="item-attributes"><%= item.attributes %></p>
+                                    <% } %>
+                                    <% if (item.productId === _cartCustomId) { %>
+                                        <p class="item-attributes"><i class="fa-solid fa-wand-magic-sparkles"></i> Індивідуальне замовлення</p>
+                                    <% } %>
                                 </div>
                                 <div class="cart-item-price" data-label="Ціна: "><%= formatPrice(item.price, selectedCurrency, exchangeRates, currencySymbols) %></div>
                                 <div class="cart-item-quantity">
-                                    <button class="quantity-btn minus-btn" aria-label="Зменшити кількість" <%= item.productId === process.env.CUSTOM_PRODUCT_ID ? 'disabled' : '' %>>-</button>
-                                    <input type="number" class="quantity-input" value="<%= item.quantity %>" min="1" aria-label="Кількість" data-product-id="<%= item.productId %>" <%= item.productId === process.env.CUSTOM_PRODUCT_ID ? 'readonly disabled' : '' %>>
-                                    <button class="quantity-btn plus-btn" aria-label="Збільшити кількість" <%= item.productId === process.env.CUSTOM_PRODUCT_ID ? 'disabled' : '' %>>+</button>
+                                    <button type="button" class="quantity-btn minus-btn" aria-label="Зменшити кількість" <%= item.productId === _cartCustomId ? 'disabled' : '' %>>−</button>
+                                    <input type="number" class="quantity-input" value="<%= item.quantity %>" min="1" max="99" aria-label="Кількість" data-product-id="<%= item.productId %>" <%= item.productId === _cartCustomId ? 'readonly disabled' : '' %>>
+                                    <button type="button" class="quantity-btn plus-btn" aria-label="Збільшити кількість" <%= item.productId === _cartCustomId ? 'disabled' : '' %>>+</button>
                                 </div>
                                 <div class="cart-item-total" data-label="Сума: "><%= formatPrice(item.lineTotal, selectedCurrency, exchangeRates, currencySymbols) %></div>
                                 <div class="cart-item-remove">
-                                    <button class="remove-item-btn" aria-label="Видалити товар" data-product-id="<%= item.productId %>">
+                                    <button type="button" class="remove-item-btn" aria-label="Видалити товар" data-product-id="<%= item.productId %>">
                                         <svg class="icon icon-trash" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor">
                                             <path d="M135.2 17.7C140.6 6.8 151.7 0 163.8 0L284.2 0c12.1 0 23.2 6.8 28.6 17.7L320 32l96 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 96C14.3 96 0 81.7 0 64S14.3 32 32 32l96 0 7.2-14.3zM32 128l384 0 0 320c0 35.3-28.7 64-64 64L96 512c-35.3 0-64-28.7-64-64l0-320zm96 64c-8.8 0-16 7.2-16 16l0 224c0 8.8 7.2 16 16 16s16-7.2 16-16l0-224c0-8.8-7.2-16-16-16zm96 0c-8.8 0-16 7.2-16 16l0 224c0 8.8 7.2 16 16 16s16-7.2 16-16l0-224c0-8.8-7.2-16-16-16zm96 0c-8.8 0-16 7.2-16 16l0 224c0 8.8 7.2 16 16 16s16-7.2 16-16l0-224c0-8.8-7.2-16-16-16z"/>
                                         </svg>
@@ -84,6 +98,10 @@
                             <span>Проміжний підсумок:</span>
                             <span class="subtotal-amount"><%= formatPrice(subtotal, selectedCurrency, exchangeRates, currencySymbols) %></span>
                         </div>
+                        <div class="summary-row">
+                            <span>Подарункове пакування:</span>
+                            <span class="cart-free-gift">Безкоштовно</span>
+                        </div>
                         <div class="summary-row shipping-note">
                             <span>Доставка:</span>
                             <span>Розраховується при оформленні</span>
@@ -96,17 +114,23 @@
                             <a href="/checkout" class="btn btn-primary btn-lg checkout-button">Оформити замовлення <i class="fa-solid fa-arrow-right"></i></a>
                             <a href="/catalog" class="btn btn-secondary continue-shopping-button">Продовжити покупки</a>
                         </div>
+                        <div class="cart-trust-note">
+                            <i class="fa-solid fa-shield-heart"></i>
+                            <span>Оплата на рахунок ФОП лише після узгодження всіх деталей з майстринею.</span>
+                        </div>
                     </div>
                 </div>
-
             <% } else { %>
                 <div class="cart-empty">
                     <div class="empty-cart-icon"><i class="fa-solid fa-bag-shopping"></i></div>
-                    <p>Ваш кошик порожній.</p>
-                    <a href="/catalog" class="btn btn-primary btn-lg">Перейти до каталогу <i class="fa-solid fa-arrow-right"></i></a>
+                    <p>Ваш кошик поки порожній</p>
+                    <span class="cart-empty-sub">Оберіть готову вишивку з колекції або замовте власний неповторний дизайн.</span>
+                    <div class="cart-empty-actions">
+                        <a href="/catalog" class="btn btn-primary btn-lg">Перейти до каталогу <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="/product/<%= _cartCustomId %>" class="btn btn-secondary">Своя вишивка</a>
+                    </div>
                 </div>
             <% } %>
-
         </div>
     </main>
 

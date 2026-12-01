@@ -3,89 +3,85 @@ const passport = require('passport');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
-const User = require('../models/User');
-const Order = require('../models/Order');
-const Verification = require('../models/Verification');
 const mongoose = require('mongoose');
-const Product = require('../models/Product');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const csrf = require('csurf');
-const csrfProtection = csrf({ cookie: true });
 
+const User = require('../models/User');
+const Order = require('../models/Order');
+const Verification = require('../models/Verification');
+const Product = require('../models/Product');
+
+const csrfProtection = csrf({ cookie: true });
 const router = express.Router();
 
+function isSafeRedirect(url) {
+    return typeof url === 'string'
+        && url.startsWith('/')
+        && !url.startsWith('//')
+        && !url.startsWith('/\\');
+}
+
 const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, 
-    max: 10, 
-    message: { message: 'Забагато спроб входу з цієї IP-адреси, будь ласка, спробуйте знову через 15 хвилин.' },
+    windowMs: 15 * 60 * 1000,
+    max: 10,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req, res) => req.ip + (req.body.email ? req.body.email.toLowerCase() : ''),
-    handler: (req, res, next, options) => {
-        console.warn(`Rate limit exceeded for LOGIN by IP ${req.ip} on ${req.originalUrl}`);
-        res.redirect('/login?error=' + encodeURIComponent(options.message.message));
+    keyGenerator: (req) => req.ip + (req.body.email ? String(req.body.email).toLowerCase() : ''),
+    handler: (req, res) => {
+        console.warn(`Rate limit exceeded for LOGIN by IP ${req.ip}`);
+        res.redirect('/login?error=ratelimit');
     }
 });
 
 const registerLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000, 
-    max: 5, 
-    message: { message: 'Забагато спроб реєстрації з цієї IP-адреси, будь ласка, спробуйте пізніше.' },
+    windowMs: 60 * 60 * 1000,
+    max: 5,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req, res) => req.ip, 
-    handler: (req, res, next, options) => {
-        console.warn(`Rate limit exceeded for REGISTER by IP ${req.ip} on ${req.originalUrl}`);
-        res.render('register', {
-            pageTitle: 'Помилка Реєстрації',
-            errors: [{ msg: options.message.message }], 
-            name: req.body.name || '',
-            email: req.body.email || '',
-            query: req.query
-        });
+    keyGenerator: (req) => req.ip,
+    handler: (req, res) => {
+        console.warn(`Rate limit exceeded for REGISTER by IP ${req.ip}`);
+        res.redirect('/register?error=' + encodeURIComponent('Забагато спроб реєстрації з цієї IP-адреси, будь ласка, спробуйте пізніше.'));
     }
 });
 
 const verifyCodeLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, 
-    max: 7, 
-    message: { message: 'Забагато спроб введення коду верифікації, спробуйте пізніше.' },
+    windowMs: 15 * 60 * 1000,
+    max: 7,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req, res) => req.ip + (req.session.verificationEmail || ''), 
-    handler: (req, res, next, options) => {
-        console.warn(`Rate limit exceeded for VERIFY CODE by IP ${req.ip} on ${req.originalUrl}`);
-        res.redirect('/verify-email?error=' + encodeURIComponent(options.message.message));
+    keyGenerator: (req) => req.ip + (req.session.verificationEmail || ''),
+    handler: (req, res) => {
+        console.warn(`Rate limit exceeded for VERIFY CODE by IP ${req.ip}`);
+        res.redirect('/verify-email?error=' + encodeURIComponent('Забагато спроб введення коду верифікації, спробуйте пізніше.'));
     }
 });
 
 const passwordChangeLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     max: 5,
-    message: { message: 'Забагато спроб зміни пароля, будь ласка, спробуйте пізніше.' },
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req, res) => req.ip + (req.user ? req.user._id : ''), 
-     handler: (req, res, next, options) => {
-        console.warn(`Rate limit exceeded for PASSWORD CHANGE by IP ${req.ip} (User: ${req.user?._id}) on ${req.originalUrl}`);
-        res.redirect('/profile?error=' + encodeURIComponent(options.message.message));
+    keyGenerator: (req) => req.ip + (req.user ? req.user._id : ''),
+    handler: (req, res) => {
+        console.warn(`Rate limit exceeded for PASSWORD CHANGE by IP ${req.ip}`);
+        res.redirect('/profile?error=' + encodeURIComponent('Забагато спроб зміни пароля, будь ласка, спробуйте пізніше.'));
     }
 });
 
 const resendVerificationLimiter = rateLimit({
-    windowMs: 30 * 60 * 1000, 
-    max: 3, 
-    message: { message: 'Забагато спроб повторної відправки коду. Будь ласка, спробуйте пізніше.' },
+    windowMs: 30 * 60 * 1000,
+    max: 3,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => req.query.email ? req.query.email.toLowerCase() : req.ip, 
-    handler: (req, res, next, options) => {
-        console.warn(`Rate limit exceeded for RESEND VERIFICATION by email/IP ${req.query.email || req.ip} on ${req.originalUrl}`);
-        res.redirect(`/verify-email?error=${encodeURIComponent(options.message.message)}`);
+    keyGenerator: (req) => req.session.verificationEmail || req.ip,
+    handler: (req, res) => {
+        console.warn(`Rate limit exceeded for RESEND VERIFICATION by IP ${req.ip}`);
+        res.redirect('/verify-email?error=' + encodeURIComponent('Забагато спроб повторної відправки коду. Будь ласка, спробуйте пізніше.'));
     }
 });
-
 
 async function sendVerificationEmail(email, code) {
     if (!process.env.SMTP_HOST || !process.env.SMTP_PORT || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
@@ -96,7 +92,7 @@ async function sendVerificationEmail(email, code) {
     const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: parseInt(process.env.SMTP_PORT, 10),
-        secure: process.env.SMTP_SECURE === 'true', 
+        secure: process.env.SMTP_SECURE === 'true',
         auth: {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASS,
@@ -104,7 +100,7 @@ async function sendVerificationEmail(email, code) {
     });
 
     const mailOptions = {
-        from: `"Вузлик до вузлика" <${process.env.EMAIL_USER}>`, 
+        from: `"Вузлик до вузлика" <${process.env.EMAIL_USER}>`,
         to: email,
         subject: 'Код підтвердження реєстрації 🧵 Вузлик до вузлика',
         html: `
@@ -133,11 +129,9 @@ async function sendVerificationEmail(email, code) {
                                     <p style="margin: 0 0 30px 0; color: #666666; font-size: 16px; line-height: 1.6;">
                                         Ми раді бачити вас серед поціновувачів ручної вишивки. Щоб завершити створення вашого особистого кабінету, будь ласка, використайте цей код:
                                     </p>
-                                    
                                     <div style="background-color: #fdfaf6; border: 2px dashed #e1c8a0; border-radius: 12px; padding: 30px 20px; margin-bottom: 30px;">
                                         <p style="margin: 0; font-size: 36px; font-weight: bold; color: #b9936c; letter-spacing: 10px;">${code}</p>
                                     </div>
-                                    
                                     <p style="margin: 0; color: #888888; font-size: 14px; line-height: 1.5;">
                                         Цей код діє протягом <strong>15 хвилин</strong>.<br>
                                         Якщо ви не реєструвалися на нашому сайті, просто проігноруйте цей лист.
@@ -161,16 +155,15 @@ async function sendVerificationEmail(email, code) {
                 </tr>
             </table>
         </body>
-        </html>
-        `,
+        </html>`,
         text: `Вітаємо у світі естетики "Вузлик до вузлика"!\n\nЩоб завершити створення вашого особистого кабінету, будь ласка, використайте цей код:\n\n${code}\n\nЦей код діє протягом 15 хвилин.\nЯкщо ви не реєструвалися на нашому сайті, просто проігноруйте цей лист.\n\nЗ теплом та натхненням,\nМайстерня «Вузлик до вузлика»`
     };
 
     try {
         await transporter.sendMail(mailOptions);
-        console.log(`[Email Service] Код підтвердження відправлено на ${email} з адреси ${process.env.EMAIL_USER}`);
     } catch (error) {
-        console.error(`[Email Service] Помилка відправки коду на ${email} з ${process.env.EMAIL_USER}:`, error);
+        console.error(`[Email Service] Помилка відправки коду на ${email}:`, error);
+        throw new Error('Помилка відправки email з кодом підтвердження. Спробуйте пізніше.');
     }
 }
 
@@ -178,7 +171,9 @@ function isLoggedIn(req, res, next) {
     if (req.isAuthenticated()) {
         return next();
     }
-    console.log('Доступ запрещен! Користувач не аутентифікований. Перенаправлення на /login.');
+    if (isSafeRedirect(req.originalUrl)) {
+        req.session.returnTo = req.originalUrl;
+    }
     res.redirect('/login');
 }
 
@@ -193,99 +188,97 @@ router.get('/register', csrfProtection, (req, res) => {
     });
 });
 
-router.post('/register', csrfProtection, registerLimiter,
+router.post('/register', registerLimiter, csrfProtection,
     [
-      body('email', 'Будь ласка, введіть дійсний email').isEmail().normalizeEmail(),
-      body('name', 'Ім\'я не може бути порожнім').notEmpty().trim().escape(), 
-      body('password', 'Пароль повинен містити мінімум 5 символів').isLength({ min: 5 }),
-       body('password').custom((value, { req }) => {
-           if (!/[A-Z]/.test(value)) {
-               throw new Error('Пароль повинен містити принаймні одну велику літеру.');
-           }
-           if (!/[0-9]/.test(value)) {
-               throw new Error('Пароль повинен містити принаймні одну цифру.');
-           }
-           return true;
-       }),
-      body('confirmPassword').custom((value, { req }) => {
-        if (value !== req.body.password) {
-          throw new Error('Паролі не співпадають');
-        }
-        return true;
-      }),
+        body('email', 'Будь ласка, введіть дійсний email').isEmail().normalizeEmail(),
+        body('name', 'Ім\'я не може бути порожнім').notEmpty().trim(),
+        body('password', 'Пароль повинен містити мінімум 5 символів').isLength({ min: 5 }),
+        body('password').custom((value) => {
+            if (!/[A-Z]/.test(value)) {
+                throw new Error('Пароль повинен містити принаймні одну велику літеру.');
+            }
+            if (!/[0-9]/.test(value)) {
+                throw new Error('Пароль повинен містити принаймні одну цифру.');
+            }
+            return true;
+        }),
+        body('confirmPassword').custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error('Паролі не співпадають');
+            }
+            return true;
+        }),
     ],
-    async (req, res, next) => {
-const errors = validationResult(req);
-if (!errors.isEmpty()) {
-  return res.render('register', {
-    pageTitle: 'Помилка Реєстрації',
-    errors: errors.array().map(err => ({ msg: err.msg })),
-    name: req.body.name || '',
-    email: req.body.email || '',
-    query: req.query,
-    csrfToken: req.csrfToken()
-  });
-}
-      const { email, password, name } = req.body;
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.render('register', {
+                pageTitle: 'Помилка Реєстрації',
+                errors: errors.array().map(err => ({ msg: err.msg })),
+                name: req.body.name || '',
+                email: req.body.email || '',
+                query: req.query,
+                csrfToken: req.csrfToken()
+            });
+        }
 
-      try {
-          const lowerCaseEmail = email.toLowerCase();
-const existingUser = await User.findOne({ email: lowerCaseEmail });
-if (existingUser) {
-    const validationErrors = [{ msg: 'Цей email вже зареєстровано. <a href="/login">Увійти?</a>' }];
-    return res.render('register', {
-        pageTitle: 'Помилка Реєстрації',
-        errors: validationErrors, 
-        name: name,           
-        email: email,        
-        query: req.query,
-        csrfToken: req.csrfToken()
-    });
-}
-  
-          await Verification.deleteMany({ email: lowerCaseEmail }); 
-  
-          const salt = await bcrypt.genSalt(10);
-          const hashedPassword = await bcrypt.hash(password, salt); 
-  
-          const verificationCode = crypto.randomInt(100000, 999999).toString(); 
-          const expiresAt = new Date(Date.now() + 15 * 60 * 1000); 
-  
-          const newVerification = new Verification({
-              email: lowerCaseEmail,
-              name, 
-              hashedPassword,
-              verificationCode,
-              expiresAt
-          });
-          await newVerification.save(); 
-          console.log(`Створено запит на верифікацію для ${lowerCaseEmail}`);
-  
-          await sendVerificationEmail(lowerCaseEmail, verificationCode); 
-  
-          req.session.verificationEmail = lowerCaseEmail; 
-          res.redirect('/verify-email'); 
-  
-      } catch (error) {
-          console.error('Помилка під час реєстрації (крок 1):', error);
-          const catchErrors = [];
-          if (error.code === 11000) {
-               catchErrors.push({ msg: 'Помилка збереження даних верифікації. Можливо, спробуйте ще раз.' });
-          } else if (error.message.includes('відправки email')) {
-               catchErrors.push({ msg: error.message });
-          } else {
-               catchErrors.push({ msg: 'Виникла серверна помилка. Спробуйте пізніше.' });
-          }
-          res.render('register', {
-              pageTitle: 'Помилка Реєстрації',
-              errors: catchErrors, 
-              name: name,     
-              email: email,    
-              query: req.query,
-              csrfToken: req.csrfToken()
-          });
-      }
-  });
+        const { email, password, name } = req.body;
+
+        try {
+            const lowerCaseEmail = email.toLowerCase();
+            const existingUser = await User.findOne({ email: lowerCaseEmail });
+            if (existingUser) {
+                return res.render('register', {
+                    pageTitle: 'Помилка Реєстрації',
+                    errors: [{ msg: 'Цей email вже зареєстровано. <a href="/login">Увійти?</a>' }],
+                    name,
+                    email,
+                    query: req.query,
+                    csrfToken: req.csrfToken()
+                });
+            }
+
+            await Verification.deleteMany({ email: lowerCaseEmail });
+
+            const salt = await bcrypt.genSalt(10);
+            const hashedPassword = await bcrypt.hash(password, salt);
+            const verificationCode = crypto.randomInt(100000, 999999).toString();
+            const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+            const newVerification = new Verification({
+                email: lowerCaseEmail,
+                name,
+                hashedPassword,
+                verificationCode,
+                expiresAt
+            });
+            await newVerification.save();
+
+            await sendVerificationEmail(lowerCaseEmail, verificationCode);
+
+            req.session.verificationEmail = lowerCaseEmail;
+            res.redirect('/verify-email');
+        } catch (error) {
+            console.error('Помилка під час реєстрації:', error);
+            const catchErrors = [];
+            if (error.code === 11000) {
+                catchErrors.push({ msg: 'Помилка збереження даних верифікації. Спробуйте ще раз.' });
+            } else if (error.message && error.message.includes('email')) {
+                catchErrors.push({ msg: error.message });
+            } else {
+                catchErrors.push({ msg: 'Виникла серверна помилка. Спробуйте пізніше.' });
+            }
+            res.render('register', {
+                pageTitle: 'Помилка Реєстрації',
+                errors: catchErrors,
+                name,
+                email,
+                query: req.query,
+                csrfToken: req.csrfToken()
+            });
+        }
+    }
+);
 
 router.get('/verify-email', csrfProtection, (req, res) => {
     const email = req.session.verificationEmail;
@@ -294,7 +287,7 @@ router.get('/verify-email', csrfProtection, (req, res) => {
     }
     res.render('verify-email', {
         pageTitle: 'Підтвердження Email',
-        email: email,
+        email,
         error: req.query.error ? decodeURIComponent(req.query.error) : null,
         success: req.query.success ? decodeURIComponent(req.query.success) : null,
         csrfToken: req.csrfToken()
@@ -302,51 +295,39 @@ router.get('/verify-email', csrfProtection, (req, res) => {
 });
 
 router.get('/resend-verification', resendVerificationLimiter, async (req, res) => {
-    const email = req.query.email ? req.query.email.toLowerCase() : null;
+    const email = req.session.verificationEmail;
 
     if (!email) {
-        return res.redirect('/register?error=' + encodeURIComponent('Email не вказано для повторної відправки коду.'));
+        return res.redirect('/register?error=' + encodeURIComponent('Активна сесія верифікації відсутня. Будь ласка, зареєструйтеся знову.'));
     }
 
-    if (req.session.verificationEmail && req.session.verificationEmail !== email) {
-        console.warn(`Attempt to resend code for ${email} but session has ${req.session.verificationEmail}`);
-        return res.redirect(`/verify-email?error=${encodeURIComponent('Помилка: email не співпадає з активною сесією верифікації.')}`);
-    }
-    
     try {
-        const verificationData = await Verification.findOne({ email: email });
+        const verificationData = await Verification.findOne({ email });
 
         if (!verificationData) {
-            return res.redirect('/register?error=' + encodeURIComponent('Активний запит на верифікацію для цього email не знайдено. Будь ласка, зареєструйтеся знову.') + `&email=${encodeURIComponent(email)}`);
+            delete req.session.verificationEmail;
+            return res.redirect('/register?error=' + encodeURIComponent('Запит на верифікацію не знайдено або його термін минув. Зареєструйтеся знову.'));
         }
-        
-        const newVerificationCode = crypto.randomInt(100000, 999999).toString();
-        const newExpiresAt = new Date(Date.now() + 15 * 60 * 1000); 
 
+        const newVerificationCode = crypto.randomInt(100000, 999999).toString();
         verificationData.verificationCode = newVerificationCode;
-        verificationData.expiresAt = newExpiresAt;
-        verificationData.createdAt = new Date(); 
+        verificationData.expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+        verificationData.createdAt = new Date();
         await verificationData.save();
 
         await sendVerificationEmail(email, newVerificationCode);
 
-        req.session.verificationEmail = email; 
-        
-        console.log(`Новий код верифікації відправлено на ${email}`);
         res.redirect('/verify-email?success=' + encodeURIComponent('Новий код підтвердження було відправлено на вашу пошту.'));
-
     } catch (error) {
         console.error(`Помилка повторної відправки коду для ${email}:`, error);
-        let userErrorMessage = 'Не вдалося повторно відправити код. Спробуйте пізніше.';
-        if (error.message.includes('Налаштування для відправки email відсутні')) {
-            userErrorMessage = 'Сервіс відправки email тимчасово недоступний.';
-        }
+        const userErrorMessage = error.message?.includes('email')
+            ? 'Сервіс відправки email тимчасово недоступний.'
+            : 'Не вдалося повторно відправити код. Спробуйте пізніше.';
         res.redirect(`/verify-email?error=${encodeURIComponent(userErrorMessage)}`);
     }
 });
 
-
-router.post('/verify-code', csrfProtection, verifyCodeLimiter, async (req, res, next) => {
+router.post('/verify-code', verifyCodeLimiter, csrfProtection, async (req, res) => {
     const { code } = req.body;
     const email = req.session.verificationEmail;
 
@@ -355,46 +336,41 @@ router.post('/verify-code', csrfProtection, verifyCodeLimiter, async (req, res, 
     }
 
     try {
-        const verificationData = await Verification.findOne({ email: email }); 
+        const verificationData = await Verification.findOne({ email });
 
         if (!verificationData) {
             return res.redirect('/verify-email?error=' + encodeURIComponent('Запис верифікації не знайдено. Спробуйте зареєструватися знову.'));
         }
 
-        if (verificationData.expiresAt < new Date()) { 
-            await Verification.deleteOne({ email: email }); 
+        if (verificationData.expiresAt < new Date()) {
+            await Verification.deleteOne({ email });
             return res.redirect('/verify-email?error=' + encodeURIComponent('Термін дії коду минув. Спробуйте зареєструватися знову.'));
         }
 
-        if (verificationData.verificationCode !== code) { 
+        if (verificationData.verificationCode !== String(code).trim()) {
             return res.redirect('/verify-email?error=' + encodeURIComponent('Неправильний код підтвердження.'));
         }
 
-        console.log(`Верифікація для ${email} успішна.`);
-
         const newUser = new User({
-            name: verificationData.name, 
-            email: verificationData.email, 
-            password: verificationData.hashedPassword 
+            name: verificationData.name,
+            email: verificationData.email,
+            password: verificationData.hashedPassword
         });
-        await newUser.save(); 
-        console.log(`Новий користувач ${newUser.email} створений.`);
+        await newUser.save();
 
-        await Verification.deleteOne({ email: email }); 
+        await Verification.deleteOne({ email });
+        delete req.session.verificationEmail;
 
-        delete req.session.verificationEmail; 
+        const savedReturnTo = isSafeRedirect(req.session.returnTo) ? req.session.returnTo : '/profile';
+        delete req.session.returnTo;
 
-        req.login(newUser, (err) => { 
+        req.login(newUser, (err) => {
             if (err) {
                 console.error('Помилка автоматичного входу після верифікації:', err);
                 return res.redirect('/login?message=' + encodeURIComponent('Акаунт створено! Будь ласка, увійдіть.'));
             }
-            console.log(`Користувач ${newUser.email} автоматично залогінений після верифікації.`);
-            const redirectUrl = req.session.returnTo || '/profile'; 
-            delete req.session.returnTo; 
-            res.redirect(redirectUrl); 
+            res.redirect(savedReturnTo);
         });
-
     } catch (error) {
         console.error('Помилка під час перевірки коду:', error);
         if (error.code === 11000) {
@@ -406,10 +382,17 @@ router.post('/verify-code', csrfProtection, verifyCodeLimiter, async (req, res, 
 });
 
 router.get('/login', csrfProtection, (req, res) => {
-    const loginError = req.query.error === '1' ? 'Неправильний email або пароль.' : null;
-    if (req.query.redirect && !req.session.returnTo) {
+    let loginError = null;
+    if (req.query.error === '1') {
+        loginError = 'Неправильний email або пароль.';
+    } else if (req.query.error === 'ratelimit') {
+        loginError = 'Забагато спроб входу з цієї IP-адреси, будь ласка, спробуйте знову через 15 хвилин.';
+    }
+
+    if (req.query.redirect && !req.session.returnTo && isSafeRedirect(req.query.redirect)) {
         req.session.returnTo = req.query.redirect;
     }
+
     res.render('login', {
         pageTitle: 'Вхід',
         error: loginError,
@@ -419,30 +402,26 @@ router.get('/login', csrfProtection, (req, res) => {
     });
 });
 
-router.post('/login', loginLimiter, passport.authenticate('local', {
+router.post('/login', loginLimiter, csrfProtection, passport.authenticate('local', {
     failureRedirect: '/login?error=1',
     failureMessage: false
 }), (req, res) => {
-    const redirectUrl = req.session.returnTo || '/';
+    const redirectUrl = isSafeRedirect(req.session.returnTo) ? req.session.returnTo : '/';
     delete req.session.returnTo;
-    console.log(`User ${req.user.email} logged in. Redirecting to ${redirectUrl}`);
     res.redirect(redirectUrl);
 });
 
 router.get('/profile', csrfProtection, isLoggedIn, async (req, res, next) => {
     try {
-        const userId = req.user._id;
-        const [userOrders] = await Promise.all([
-            Order.find({ userId: userId }).sort({ createdAt: -1 }).lean(),
-        ]);
+        const userOrders = await Order.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
 
         res.render('profile', {
             pageTitle: 'Мій профіль',
             user: req.user,
             orders: userOrders,
             query: req.query,
-            success: req.query.success ? decodeURIComponent(req.query.success) : null, 
-            error: req.query.error ? decodeURIComponent(req.query.error) : null, 
+            success: req.query.success ? decodeURIComponent(req.query.success) : null,
+            error: req.query.error ? decodeURIComponent(req.query.error) : null,
             csrfToken: req.csrfToken()
         });
     } catch (error) {
@@ -451,7 +430,7 @@ router.get('/profile', csrfProtection, isLoggedIn, async (req, res, next) => {
     }
 });
 
-router.put('/profile/update', isLoggedIn, async (req, res, next) => {
+router.put('/profile/update', isLoggedIn, csrfProtection, async (req, res, next) => {
     const { name } = req.body;
     const userId = req.user._id;
 
@@ -470,12 +449,10 @@ router.put('/profile/update', isLoggedIn, async (req, res, next) => {
             return res.redirect('/profile?error=' + encodeURIComponent('Не вдалося знайти користувача.'));
         }
 
-        console.log(`User ${userId} updated name to: ${updatedUser.name}`);
-        req.login(updatedUser, (err) => { 
-            if (err) { return next(err); }
+        req.login(updatedUser, (err) => {
+            if (err) return next(err);
             res.redirect('/profile?success=' + encodeURIComponent('Ім\'я успішно оновлено!'));
         });
-
     } catch (error) {
         console.error(`Error updating profile for user ${userId}:`, error);
         let errorMsg = 'Помилка оновлення профілю.';
@@ -486,14 +463,13 @@ router.put('/profile/update', isLoggedIn, async (req, res, next) => {
     }
 });
 
-router.post('/profile/change-password', passwordChangeLimiter, isLoggedIn, async (req, res, next) => {
+router.post('/profile/change-password', passwordChangeLimiter, isLoggedIn, csrfProtection, async (req, res) => {
     const { currentPassword, newPassword, confirmNewPassword } = req.body;
     const userId = req.user._id;
 
-    if (req.user.googleId) { 
+    if (req.user.googleId) {
         return res.redirect('/profile?error=' + encodeURIComponent('Зміна пароля недоступна для Google акаунтів.'));
     }
-
     if (!currentPassword || !newPassword || !confirmNewPassword) {
         return res.redirect('/profile?error=' + encodeURIComponent('Будь ласка, заповніть усі поля для зміни пароля.'));
     }
@@ -503,7 +479,7 @@ router.post('/profile/change-password', passwordChangeLimiter, isLoggedIn, async
     if (newPassword.length < 5) {
         return res.redirect('/profile?error=' + encodeURIComponent('Новий пароль повинен містити принаймні 5 символів.'));
     }
-     if (!/[A-Z]/.test(newPassword)) {
+    if (!/[A-Z]/.test(newPassword)) {
         return res.redirect('/profile?error=' + encodeURIComponent('Новий пароль повинен містити принаймні одну велику літеру.'));
     }
     if (!/[0-9]/.test(newPassword)) {
@@ -524,9 +500,7 @@ router.post('/profile/change-password', passwordChangeLimiter, isLoggedIn, async
         user.password = newPassword;
         await user.save();
 
-        console.log(`User ${userId} successfully changed password.`);
         res.redirect('/profile?success=' + encodeURIComponent('Пароль успішно змінено!'));
-
     } catch (error) {
         console.error(`Error changing password for user ${userId}:`, error);
         let errorMsg = 'Помилка зміни пароля.';
@@ -537,23 +511,19 @@ router.post('/profile/change-password', passwordChangeLimiter, isLoggedIn, async
     }
 });
 
-
 router.get('/logout', (req, res, next) => {
     req.logout((err) => {
-      if (err) {
-        console.error('Помилка при виході користувача:', err);
-        return next(err); 
-      }
-      req.session.destroy(destroyErr => {
-        if (destroyErr) {
-          console.error("Помилка при знищенні сесії користувача:", destroyErr);
+        if (err) {
+            console.error('Помилка при виході користувача:', err);
+            return next(err);
         }
-        res.clearCookie('connect.sid'); 
-        console.log('Користувач вийшов з системи. Сесію знищено.');
-        res.redirect('/'); 
-      });
+        req.session.destroy(destroyErr => {
+            if (destroyErr) console.error("Помилка при знищенні сесії користувача:", destroyErr);
+            res.clearCookie('connect.sid');
+            res.redirect('/');
+        });
     });
-  });
+});
 
 router.get('/auth/google', passport.authenticate('google', {
     scope: ['profile', 'email']
@@ -562,48 +532,59 @@ router.get('/auth/google', passport.authenticate('google', {
 router.get('/auth/google/callback', passport.authenticate('google', {
     failureRedirect: '/login',
 }), (req, res) => {
-    console.log('Google authentication successful, user:', req.user?.email);
-    const redirectUrl = req.session.returnTo || '/'; 
+    const redirectUrl = isSafeRedirect(req.session.returnTo) ? req.session.returnTo : '/';
     delete req.session.returnTo;
     res.redirect(redirectUrl);
 });
 
-router.get('/wishlist', isLoggedIn, async (req, res, next) => {
+router.get('/wishlist', isLoggedIn, csrfProtection, async (req, res, next) => {
     try {
         const user = await User.findById(req.user._id).populate('wishlist').lean();
-        
+        const wishlistItems = (user?.wishlist || []).filter(Boolean);
+
         res.render('wishlist', {
             pageTitle: 'Список бажань',
-            wishlist: user.wishlist,
-            wishlistIds: new Set(user.wishlist.map(p => p._id.toString())) 
+            wishlist: wishlistItems,
+            wishlistIds: new Set(wishlistItems.map(p => p._id.toString())),
+            csrfToken: req.csrfToken()
         });
     } catch (error) {
-        console.error("Ошибка загрузки списка желаний:", error);
+        console.error("Помилка завантаження списку бажань:", error);
         next(error);
     }
 });
 
-router.post('/wishlist/toggle/:productId', isLoggedIn, async (req, res) => {
+router.post('/wishlist/toggle/:productId', isLoggedIn, csrfProtection, async (req, res) => {
     try {
         const productId = req.params.productId;
-        const user = await User.findById(req.user._id);
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({ success: false, message: 'Неправильний ID товару' });
+        }
 
-        const productIndex = user.wishlist.indexOf(productId);
+        const user = await User.findById(req.user._id);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'Користувача не знайдено' });
+        }
+
+        const productIndex = user.wishlist.findIndex(id => id.toString() === productId);
 
         if (productIndex > -1) {
             user.wishlist.splice(productIndex, 1);
             await user.save();
             res.json({ success: true, inWishlist: false });
         } else {
+            const exists = await Product.exists({ _id: productId });
+            if (!exists) {
+                return res.status(404).json({ success: false, message: 'Товар не знайдено' });
+            }
             user.wishlist.push(productId);
             await user.save();
             res.json({ success: true, inWishlist: true });
         }
     } catch (error) {
-        console.error('Ошибка изменения списка желаний:', error);
+        console.error('Помилка зміни списку бажань:', error);
         res.status(500).json({ success: false, message: 'Помилка сервера' });
     }
 });
-
 
 module.exports = router;

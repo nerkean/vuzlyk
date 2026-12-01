@@ -1,43 +1,18 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Часті питання (FAQ) - Вузлик до вузлика</title>
-    <meta name="description" content="Відповіді на часті питання про вишивку, замовлення, доставку та догляд за виробами від майстерні Вузлик до вузлика. Напишіть нам, якщо не знайшли відповідь.">
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <%- include('partials/head', { head: {
+        title: "Часті питання (FAQ) — Вузлик до вузлика",
+        description: "Відповіді на часті питання про ручну вишивку, індивідуальні замовлення, оплату, доставку по Україні та світу і догляд за виробами від майстерні «Вузлик до вузлика».",
+        canonical: `${(typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com')}/faq`,
+        styles: ['/css/faq-page.css']
+    } }) %>
 
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-      <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-      <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'AW-17036727455');
-        gtag('config', '<%= locals.gaMeasurementId %>');
-      </script>
-    <% } %>
-
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/faq-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script type="application/ld+json">
 <%
-  const _pageTitle = typeof pageTitle !== 'undefined' ? pageTitle : "Часті питання (FAQ) - Вузлик до вузлика";
-  const _pageDescription = typeof pageDescription !== 'undefined' ? pageDescription : "Відповіді на часті питання про вишивку, замовлення, доставку та догляд за виробами від майстерні Вузлик до вузлика.";
-  const _canonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : ( (typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com') + '/faq');
   const _baseUrl = typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com';
-
-  const faqPageMainEntity = [];
+  const _canonicalUrl = _baseUrl + '/faq';
+  const _pageTitle = typeof pageTitle !== 'undefined' ? pageTitle : "Часті питання (FAQ) — Вузлик до вузлика";
+  const _pageDescription = typeof pageDescription !== 'undefined' ? pageDescription : "Відповіді на часті питання про вишивку, замовлення, доставку та догляд за виробами від майстерні Вузлик до вузлика.";
 
   const faqItems = [
     {
@@ -50,52 +25,46 @@
     },
     {
       question: "Які способи оплати доступні?",
-      answerHtml: "<p>Після виконання вашого замовлення ми надішлемо реквізити для оплати на рахунок ФОП.</p>"
+      answerHtml: "<p>Після узгодження всіх деталей вашого замовлення ми надішлемо офіційні реквізити для оплати на рахунок ФОП.</p>"
     },
     {
       question: "Як я можу отримати замовлення?",
-      answerHtml: "<p>Ми відправляємо замовлення через Нову Пошту чи Укрпоштою. Ви можете вибрати зручний для вас спосіб доставки під час оформлення замовлення.</p>"
+      answerHtml: "<p>Ми відправляємо замовлення по всій Україні та світу через Нову Пошту чи Укрпошту, а також доступний самовивіз у м. Бровари.</p>"
     },
     {
       question: "Чи можна замовити вишивку за індивідуальним дизайном?",
-      answerHtml: "<p>Так, ми приймаємо замовлення за індивідуальним дизайном. <a href='mailto:info@vuzlyk.com'>Напишіть нам</a> свої побажання або надайте ескіз, і ми створимо для вас унікальну вишивку, що відповідає вашим вимогам.</p>"
+      answerHtml: "<p>Так, ми з радістю приймаємо замовлення за індивідуальним дизайном. <a href='/contacts'>Напишіть нам</a> свої побажання або надайте ескіз, і ми створимо для вас унікальну вишивку.</p>"
     },
     {
       question: "Чи можна змінити кольори вишивки?",
-      answerHtml: "<p>Так, ви можете вказати бажані кольори в замовленні, і ми адаптуємо дизайн під ваші уподобання.</p>"
+      answerHtml: "<p>Так, ви можете вказати бажані кольори в замовленні, і ми адаптуємо палітру ниток та тканину під ваші вподобання.</p>"
     },
     {
       question: "Чи можна замовити подарункову упаковку?",
-      answerHtml: "<p>Так, ми можемо упакувати ваше замовлення в подарункову упаковку за додаткову плату. Виберіть цю опцію під час оформлення замовлення.</p>"
+      answerHtml: "<p>Кожне наше замовлення ми пакуємо дуже естетично й дбайливо, щоб воно було одразу готовим до вручення у подарунок.</p>"
     },
     {
-      question: "Чи є знижки на оптові замовлення?",
-      answerHtml: "<p>Так, ми пропонуємо знижки на оптові замовлення. <a href='mailto:info@vuzlyk.com'>Зв'яжіться з нами</a> для отримання деталей та індивідуальної пропозиції.</p>"
-    },
-    {
-      question: "Чи можна замовити вишивку для команди або корпоративних заходів?",
-      answerHtml: "<p>Так, ми створюємо вишивки для корпоративних клієнтів та команд. <a href='mailto:info@vuzlyk.com'>Зв'яжіться з нами</a> для отримання деталей та індивідуальної пропозиції.</p>"
+      question: "Чи є знижки на оптові або корпоративні замовлення?",
+      answerHtml: "<p>Так, ми створюємо вишивки для корпоративних клієнтів та оптових замовлень на індивідуальних умовах. <a href='/contacts'>Зв'яжіться з нами</a> для обговорення деталей.</p>"
     },
     {
       question: "Як доглядати за виробами ручної вишивки?",
-      answerHtml: "<p>Рекомендуємо ручне прання у прохолодній воді з м'яким миючим засобом. Уникайте сильного тертя та віджиму. Прасуйте виріб з виворітного боку через тонку тканину.</p>"
+      answerHtml: "<p>Рекомендуємо делікатне ручне прання у прохолодній воді з м'яким миючим засобом. Уникайте сильного тертя та перекручування. Прасуйте виріб з виворітного боку через тонку бавовняну тканину.</p>"
     },
     {
       question: "Моє питання не тут, як з вами зв'язатися?",
-      answerHtml: "<p>Якщо ви не знайшли відповідь на своє питання, будь ласка, <a href='/contacts'>зв'яжіться з нами</a> або зателефонуйте за номером +380 63 284 03 21. Ми будемо раді допомогти!</p>"
+      answerHtml: "<p>Зателефонуйте нам за номером <a href='tel:+380632840321'>+380 63 284 03 21</a> або завітайте на сторінку <a href='/contacts'>Контакти</a>. Ми з радістю допоможемо!</p>"
     }
   ];
 
-  faqItems.forEach(item => {
-    faqPageMainEntity.push({
-      "@type": "Question",
-      "name": item.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": item.answerHtml 
-      }
-    });
-  });
+  const faqPageMainEntity = faqItems.map(item => ({
+    "@type": "Question",
+    "name": item.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.answerHtml
+    }
+  }));
 
   const graph = [
     {
@@ -113,7 +82,7 @@
         "publisher": { "@id": _baseUrl + "/#organization" }
       },
       "breadcrumb": { "@id": _canonicalUrl + "#breadcrumb" },
-      "mainEntity": { "@id": _canonicalUrl + "#faqlist" } 
+      "mainEntity": { "@id": _canonicalUrl + "#faqlist" }
     },
     {
       "@type": "BreadcrumbList",
@@ -125,11 +94,12 @@
     },
     {
       "@type": "FAQPage",
-      "@id": _canonicalUrl + "#faqlist", 
-      "mainEntity": faqPageMainEntity 
+      "@id": _canonicalUrl + "#faqlist",
+      "mainEntity": faqPageMainEntity
     }
   ];
 %>
+<script type="application/ld+json">
 <%- JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 0) %>
 </script>
 </head>
@@ -144,145 +114,21 @@
             </div>
 
             <div class="faq-list">
+                <% faqItems.forEach((item, index) => { %>
                 <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-1">
-                        <span>Як зробити замовлення?</span>
+                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-<%= index + 1 %>">
+                        <span><%= item.question %></span>
                         <span class="faq-icon-wrap">
                             <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
                         </span>
                     </button>
-                    <div class="faq-answer" id="faq-answer-1">
+                    <div class="faq-answer" id="faq-answer-<%= index + 1 %>">
                         <div class="faq-answer-content">
-                            <p>Оберіть позицію з нашого <a href="/catalog">каталогу</a>, вкажіть ваші побажання щодо дизайну, розміру та кольорів. Залиште контактні дані, і ми незабаром зв’яжемося з вами, щоб обговорити деталі та підтвердити замовлення.</p>
+                            <%- item.answerHtml %>
                         </div>
                     </div>
                 </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-2">
-                        <span>Який термін виконання замовлення?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-2">
-                        <div class="faq-answer-content">
-                            <p>Термін виконання залежить від складності та обсягу вашого замовлення. Зазвичай це займає від 3 до 5 робочих днів. Ми обов'язково повідомимо вам точний час після отримання замовлення.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-3">
-                        <span>Які способи оплати доступні?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-3">
-                        <div class="faq-answer-content">
-                            <p>Після узгодження всіх деталей вашого замовлення ми надішлемо офіційні реквізити для оплати на рахунок ФОП.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-4">
-                        <span>Як я можу отримати замовлення?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-4">
-                        <div class="faq-answer-content">
-                            <p>Ми відправляємо замовлення по всій Україні та світу через Нову Пошту чи Укрпошту, а також доступний самовивіз у м. Бровари.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-5">
-                        <span>Чи можна замовити вишивку за індивідуальним дизайном?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-5">
-                        <div class="faq-answer-content">
-                            <p>Так, ми з радістю приймаємо замовлення за індивідуальним дизайном. <a href="/contacts">Напишіть нам</a> свої побажання або надайте ескіз, і ми створимо для вас унікальну вишивку.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-6">
-                        <span>Чи можна змінити кольори вишивки?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-6">
-                        <div class="faq-answer-content">
-                            <p>Так, ви можете вказати бажані кольори в замовленні, і ми адаптуємо палітру ниток та тканину під ваші вподобання.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-7">
-                        <span>Чи можна замовити подарункову упаковку?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-7">
-                        <div class="faq-answer-content">
-                            <p>Кожне наше замовлення ми пакуємо дуже естетично й дбайливо, щоб воно було одразу готовим до вручення у подарунок.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-8">
-                        <span>Чи є знижки на оптові або корпоративні замовлення?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-8">
-                        <div class="faq-answer-content">
-                            <p>Так, ми створюємо вишивки для корпоративних клієнтів та оптових замовлень на індивідуальних умовах. <a href="/contacts">Зв'яжіться з нами</a> для обговорення деталей.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-10">
-                        <span>Як доглядати за виробами ручної вишивки?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-10">
-                        <div class="faq-answer-content">
-                            <p>Рекомендуємо делікатне ручне прання у прохолодній воді з м'яким миючим засобом. Уникайте сильного тертя та перекручування. Прасуйте виріб з виворітного боку через тонку бавовняну тканину.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-11">
-                        <span>Моє питання не тут, як з вами зв'язатися?</span>
-                        <span class="faq-icon-wrap">
-                            <svg class="faq-icon icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-                        </span>
-                    </button>
-                    <div class="faq-answer" id="faq-answer-11">
-                        <div class="faq-answer-content">
-                            <p>Зателефонуйте нам за номером <a href="tel:+380632840321">+380 63 284 03 21</a> або завітайте на сторінку <a href="/contacts">Контакти</a>. Ми з радістю допоможемо!</p>
-                        </div>
-                    </div>
-                </div>
+                <% }); %>
             </div>
         </div>
     </main>

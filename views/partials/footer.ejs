@@ -1,11 +1,22 @@
+<% const _footerCustomId = typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150'; %>
+
 <footer class="new-site-footer">
     <div class="footer-pattern"></div>
     <div class="container">
         <div class="footer-main-content">
             <!-- Блок Бренду -->
             <div class="footer-brand-info">
-                <h2 class="footer-brand-heading">Вузлик до вузлика</h2>
+                <div class="footer-brand-logo">
+                    <img src="/images/logo-96.webp" alt="Логотип Вузлик до вузлика" width="42" height="42" loading="lazy">
+                    <h2 class="footer-brand-heading">Вузлик до вузлика</h2>
+                </div>
                 <p class="footer-tagline">Вишиваємо ваші почуття, емоції та спогади</p>
+
+                <div class="footer-contacts-compact">
+                    <span><i class="fa-solid fa-location-dot"></i> м. Бровари, Київська обл.</span>
+                    <span><i class="fa-regular fa-clock"></i> Щодня, 09:00 – 20:00</span>
+                    <a href="mailto:info@vuzlyk.com"><i class="fa-regular fa-envelope"></i> info@vuzlyk.com</a>
+                </div>
 
                 <div class="footer-social-icons">
                     <a href="https://www.instagram.com/valentyna_embroidery/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
@@ -32,12 +43,13 @@
                 <div class="footer-nav-column">
                     <h3 class="footer-nav-heading">Каталог</h3>
                     <ul>
-                        <li><a href="/catalog?category=vyshyti-kartyny">Вишиті картини</a></li>
-                        <li><a href="/catalog?category=avtorskyi-odiah">Авторський одяг</a></li>
-                        <li><a href="/catalog?category=shopery-ta-sumky">Шопери та сумки</a></li>
-                        <li><a href="/catalog?category=vyshyti-prykrasy">Вишиті прикраси</a></li>
-                        <li><a href="/catalog?category=tekstyl-dlia-domu">Текстиль для дому</a></li>
-                        <li><a href="/catalog?category=zakladky-dlia-knyh">Закладки для книг</a></li>
+                        <li><a href="/catalog/vyshyti-kartyny">Вишиті картини</a></li>
+                        <li><a href="/catalog/avtorskyi-odiah">Авторський одяг</a></li>
+                        <li><a href="/catalog/shopery-ta-sumky">Шопери та сумки</a></li>
+                        <li><a href="/catalog/vyshyti-prykrasy">Вишиті прикраси</a></li>
+                        <li><a href="/catalog/tekstyl-dlia-domu">Текстиль для дому</a></li>
+                        <li><a href="/catalog/zakladky-dlia-knyh">Закладки для книг</a></li>
+                        <li><a href="/product/<%= _footerCustomId %>" class="footer-nav-highlight">✦ Своя вишивка</a></li>
                     </ul>
                 </div>
                 <div class="footer-nav-column">
@@ -59,11 +71,24 @@
             <div class="copyright">
                 &copy; <%= new Date().getFullYear() %> Вузлик до вузлика. Всі права захищено.
             </div>
-            <div class="footer-personal-touch">
-                З любов'ю до кожного стібка ♥
+            <div class="footer-bottom-meta">
+                <span class="footer-personal-touch">З любов'ю до кожного стібка ♥</span>
+                <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Повернутися вгору" title="Вгору">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
             </div>
         </div>
     </div>
 
     <script src="/js/footer-animation.js" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const backBtn = document.getElementById('back-to-top-btn');
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    });
+    </script>
 </footer>

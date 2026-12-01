@@ -1,89 +1,90 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%
-        let pageTitleValue = (product && product.name) ? `${product.name}` : 'Деталі товару';
-        if (product && product.category && product.category !== 'Вишивка') { 
-            pageTitleValue += ` (${product.category})`;
+        let fallbackTitle = (product && product.name) ? `${product.name}` : 'Деталі товару';
+        if (product && product.category && product.category !== 'Вишивка') {
+            fallbackTitle += ` (${product.category})`;
         }
-        pageTitleValue += ` - Купити Вишивку Ручної Роботи | Вузлик до вузлика`;
-        
-        const baseUrl = process.env.BASE_URL || 'https://vuzlyk.com';
-        let ogImageMetaUrl = new URL('/images/og-image.jpg', baseUrl).href;
+        fallbackTitle += ` — Купити Вишивку Ручної Роботи | Вузлик до вузлика`;
+
+        const pageTitleValue = (typeof pageTitle !== 'undefined' && pageTitle) ? pageTitle : fallbackTitle;
+        const _baseUrl = (typeof locals.baseUrl === 'string' && locals.baseUrl) ? locals.baseUrl : 'https://vuzlyk.com';
+
+        let ogImageMetaUrl = new URL('/images/og-image.jpg', _baseUrl).href;
         if (product && product.images && product.images.length > 0 && product.images[0].large && product.images[0].large.url) {
-            ogImageMetaUrl = product.images[0].large.url; 
+            ogImageMetaUrl = product.images[0].large.url;
         }
-        const canonicalPageUrl = `${baseUrl}/product/${(product && product._id) ? product._id : ''}`;
-        const metaDescContent = typeof metaDescription !== 'undefined' ? metaDescription : (product && product.description ? product.description.replace(/<[^>]*>?/gm, '').substring(0,160) : 'Опис товару ручної роботи від Вузлик до вузлика.');
+
+        const canonicalPageUrl = (typeof canonicalUrl !== 'undefined' && canonicalUrl)
+            ? canonicalUrl
+            : `${_baseUrl}/product/${(product && (product.slug || product._id)) ? (product.slug || product._id) : ''}`;
+
+        const metaDescContent = (typeof metaDescription !== 'undefined' && metaDescription)
+            ? metaDescription
+            : (product && product.description ? product.description.replace(/<[^>]*>?/gm, '').substring(0, 160) : 'Опис товару ручної роботи від Вузлик до вузлика.');
+
+        const matchedCategory = (product && product.category && Array.isArray(locals.categories))
+            ? locals.categories.find(c => c.name === product.category)
+            : null;
+        const categoryUrl = matchedCategory ? `/catalog/${encodeURIComponent(matchedCategory.slug)}` : '/catalog';
+        const validImages = (product && Array.isArray(product.images))
+            ? product.images.filter(img => img && img.large && img.large.url)
+            : [];
     %>
 
-    <title><%= pageTitleValue %></title>
-    <meta name="description" content="<%= metaDescContent %>">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<%= canonicalPageUrl %>" />
-    <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+    <%- include('partials/head', { head: {
+        title: (pageTitleValue),
+        description: (metaDescContent),
+        robots: "index, follow",
+        canonical: (canonicalPageUrl),
+        ogImage: (ogImageMetaUrl),
+        ogType: "product",
+        styles: ['/css/product-page.css'],
+        aos: true,
+        preconnect: ['https://res.cloudinary.com']
+    } }) %>
 
-    <meta property="og:title" content="<%= pageTitleValue %>">
-    <meta property="og:description" content="<%= metaDescContent %>">
-    <meta property="og:image" content="<%= ogImageMetaUrl %>">
-    <meta property="og:url" content="<%= canonicalPageUrl %>">
-    <meta property="og:type" content="product">
-    <meta property="og:site_name" content="Вузлик до вузлика">
     <% if (product && typeof product.price === 'number') { %>
-    <meta property="product:price:amount" content="<%= product.price %>"> 
+    <meta property="product:price:amount" content="<%= product.price %>">
     <meta property="product:price:currency" content="UAH">
     <% } %>
 
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<%= pageTitleValue %>">
-    <meta name="twitter:description" content="<%= metaDescContent %>">
-    <meta name="twitter:image" content="<%= ogImageMetaUrl %>">
-
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
+    <% if (validImages.length > 0) { %>
+        <link rel="preload" as="image"
+              href="<%= cldImg(validImages[0].large.url, 600, 'auto') %>"
+              imagesrcset="<%= cldSrcset(validImages[0].large.url, [300, 600, 1000], 'auto') %>"
+              imagesizes="(max-width: 768px) 90vw, (max-width: 992px) 45vw, 540px"
+              fetchpriority="high">
     <% } %>
-
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://unpkg.com" crossorigin> 
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-
-    <% if (product && product.images && product.images.length > 0 && product.images[0].medium && product.images[0].medium.url) { %>
-        <link rel="preload" as="image" 
-              href="<%= product.images[0].medium.url %>" 
-              imagesrcset="<% if (product.images[0].thumb && product.images[0].thumb.url) { %><%= product.images[0].thumb.url %> 300w, <% } %><%= product.images[0].medium.url %> 600w<% if (product.images[0].large && product.images[0].large.url) { %>, <%= product.images[0].large.url %> 1000w<% } %>" 
-              imagesizes="(max-width: 768px) 90vw, (max-width: 992px) 45vw, 540px">
-    <% } %>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/product-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-</head>
-<body>
-    <%- include('partials/header') %>
 
     <% if (typeof productLD !== 'undefined' && productLD) { %>
     <script type="application/ld+json">
-        <%- JSON.stringify(productLD, null, 2) %>
+        <%- JSON.stringify(productLD) %>
     </script>
     <% } %>
+
+    <% if (product) { %>
+    <%
+        const breadcrumbItems = [
+            { "@type": "ListItem", "position": 1, "name": "Головна", "item": _baseUrl + "/" },
+            { "@type": "ListItem", "position": 2, "name": "Каталог", "item": _baseUrl + "/catalog" }
+        ];
+        if (product.category) {
+            breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": product.category, "item": _baseUrl + categoryUrl });
+            breadcrumbItems.push({ "@type": "ListItem", "position": 4, "name": product.name, "item": canonicalPageUrl });
+        } else {
+            breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": product.name, "item": canonicalPageUrl });
+        }
+    %>
+    <script type="application/ld+json">
+        <%- JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": breadcrumbItems }) %>
+    </script>
+    <% } %>
+</head>
+<body>
+    <%- include('partials/header') %>
 
     <main class="product-page-main">
         <div class="container">
@@ -94,47 +95,55 @@
                 <a href="/catalog">Каталог</a>
                 <% if (product.category) { %>
                     <span class="crumb-sep">/</span>
-                    <span><%= product.category %></span>
+                    <a href="<%= categoryUrl %>"><%= product.category %></a>
                 <% } %>
+                <span class="crumb-sep">/</span>
+                <span aria-current="page"><%= product.name %></span>
             </nav>
 
-            <section class="product-main-section" data-aos="fade-up">
-                <div class="product-gallery-column" data-aos="fade-right" data-aos-duration="750">
+            <section class="product-main-section">
+                <!-- Ліва колонка: Галерея + Покупка -->
+                <div class="product-gallery-column">
                     <div class="product-gallery">
-                        <div class="main-image-container">
-                            <% if (product.images && product.images.length > 0 && product.images[0].large && product.images[0].large.url) { %>
+                        <div class="main-image-container <%= validImages.length > 0 ? 'is-zoomable' : '' %>" id="mainImageWrapper">
+                            <% if (validImages.length > 0) { %>
                                 <img id="mainProductImage"
-                                srcset="<% if (product.images[0].thumb && product.images[0].thumb.url) { %><%= product.images[0].thumb.url %> 300w, <% } %>
-                                        <% if (product.images[0].medium && product.images[0].medium.url) { %><%= product.images[0].medium.url %> 600w, <% } %>
-                                        <%= product.images[0].large.url %> 1000w"
+                                srcset="<%= cldSrcset(validImages[0].large.url, [300, 600, 1000], 'auto') %>"
                                 sizes="(max-width: 768px) 90vw, (max-width: 992px) 45vw, 540px"
-                                src="<%= (product.images[0].medium && product.images[0].medium.url) ? product.images[0].medium.url : product.images[0].large.url %>"
+                                src="<%= cldImg(validImages[0].large.url, 600, 'auto') %>"
+                                data-large="<%= cldImg(validImages[0].large.url, 1000, 'auto') %>"
                                 fetchpriority="high"
-                                alt="Фото <%= product.name %> - головне зображення"
-                                width="600" height="700"> 
+                                alt="<%= product.name %> — вишивка ручної роботи Вузлик до вузлика"
+                                width="600" height="700">
+
+                                <% if (validImages.length > 1) { %>
+                                    <span class="gallery-counter" id="galleryCounter">1 / <%= validImages.length %></span>
+                                <% } %>
+                                <button type="button" class="gallery-zoom-btn" id="openLightboxBtn" aria-label="Збільшити фото">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                </button>
                             <% } else { %>
                                 <img id="mainProductImage" src="/images/placeholder.svg" alt="Зображення відсутнє для <%= product.name %>" width="600" height="700">
                             <% } %>
                         </div>
-                        <% if (product.images && product.images.length > 1) { %>
+
+                        <% if (validImages.length > 1) { %>
                             <div class="thumbnail-list">
-                                <% product.images.forEach((imageSet, index) => { %>
-                                    <% if (imageSet && imageSet.thumb && imageSet.thumb.url && imageSet.medium && imageSet.medium.url && imageSet.large && imageSet.large.url) { %>
-                                        <div class="thumbnail-item <%= index === 0 ? 'active' : '' %>">
-                                            <img src="<%= imageSet.thumb.url %>"
-                                                 alt="Мініатюра <%= product.name %> <%= index + 1 %>"
-                                                 data-large="<%= imageSet.large.url %>"
-                                                 data-medium="<%= imageSet.medium.url %>"
-                                                 data-thumb="<%= imageSet.thumb.url %>"
-                                                 width="80" height="95" loading="lazy">
-                                        </div>
-                                    <% } %>
+                                <% validImages.forEach((imageSet, index) => { %>
+                                    <div class="thumbnail-item <%= index === 0 ? 'active' : '' %>" data-index="<%= index %>">
+                                        <img src="<%= cldImg(imageSet.large.url, 200) %>"
+                                             alt="Мініатюра <%= product.name %> <%= index + 1 %>"
+                                             data-large="<%= cldImg(imageSet.large.url, 1000, 'auto') %>"
+                                             data-medium="<%= cldImg(imageSet.large.url, 600, 'auto') %>"
+                                             data-thumb="<%= cldImg(imageSet.large.url, 300, 'auto') %>"
+                                             width="80" height="95" loading="lazy">
+                                    </div>
                                 <% }); %>
                             </div>
                         <% } %>
                     </div>
 
-                    <div class="product-action-area">
+                    <div class="product-action-area" id="productActionArea">
                         <div class="product-price">
                             <% if (product.price !== undefined) { %>
                                 <% if (product.maxPrice && product.maxPrice > product.price) { %>
@@ -148,14 +157,21 @@
                             <% } %>
                         </div>
 
-                        <div class="product-buy-buttons">
-                            <button class="btn btn-primary btn-lg add-to-cart-button" data-product-id="<%= product._id %>">
-                                <i class="fas fa-shopping-bag" aria-hidden="true" style="margin-right: 8px; margin-left: 0;"></i>
+                        <div class="product-buy-row">
+                            <div class="product-qty-stepper" aria-label="Кількість">
+                                <button type="button" class="qty-step-btn" id="qtyMinusBtn" aria-label="Зменшити кількість">−</button>
+                                <input type="number" id="product-qty-input" value="1" min="1" max="99" aria-label="Кількість товару" readonly>
+                                <button type="button" class="qty-step-btn" id="qtyPlusBtn" aria-label="Збільшити кількість">+</button>
+                            </div>
+
+                            <button class="btn btn-primary btn-lg add-to-cart-button" data-product-id="<%= product._id %>" data-use-qty-input="true">
+                                <i class="fas fa-shopping-bag" aria-hidden="true"></i>
                                 Додати в кошик
                             </button>
-                            <button 
-                                class="wishlist-btn <%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 'in-wishlist' : '' %>" 
-                                data-product-id="<%= product._id %>" 
+
+                            <button
+                                class="wishlist-btn <%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 'in-wishlist' : '' %>"
+                                data-product-id="<%= product._id %>"
                                 aria-label="Додати в список бажань"
                                 <% if (!locals.currentUser) { %>
                                     data-redirect-to-login="true"
@@ -164,15 +180,39 @@
                                 <i class="fa<%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 's' : 'r' %> fa-heart"></i>
                             </button>
                         </div>
-                        <p class="action-hint"><i class="fa-solid fa-phone-volume"></i> Ми зв'яжемося з вами для уточнення всіх деталей</p>
+
+                        <p class="action-hint"><i class="fa-solid fa-phone-volume"></i> Зв'яжемося з вами для узгодження кольорів і деталей</p>
+
+                        <%# Блок довіри: лише факти з «Про нас» та «Часті питання» %>
+                        <ul class="product-trust-list">
+                            <li><i class="fa-solid fa-hand-sparkles" aria-hidden="true"></i><span><strong>100% ручна робота</strong> — кожен стібок вручну, натуральні тканини</span></li>
+                            <li><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span><strong>Доставка</strong> Новою поштою та Укрпоштою по Україні й світу</span></li>
+                            <li><i class="fa-solid fa-gift" aria-hidden="true"></i><span><strong>Подарункове пакування</strong> — одразу готове до вручення</span></li>
+                        </ul>
+
+                        <div class="product-quick-contact">
+                            <span class="quick-contact-label">Є питання щодо цього виробу?</span>
+                            <div class="quick-contact-links">
+                                <a href="https://www.instagram.com/valentyna_embroidery/" target="_blank" rel="noopener noreferrer" class="quick-contact-pill">
+                                    <i class="fab fa-instagram"></i> Instagram
+                                </a>
+                                <a href="tel:+380632840321" class="quick-contact-pill">
+                                    <i class="fa-solid fa-phone"></i> Зателефонувати
+                                </a>
+                                <a href="/contacts" class="quick-contact-pill">
+                                    <i class="fa-regular fa-envelope"></i> Написати нам
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="product-info-column" data-aos="fade-left" data-aos-duration="750" data-aos-delay="100">
+                <!-- Права колонка: Інформація та акордеони -->
+                <div class="product-info-column">
                     <% if (product.category) { %>
                         <span class="section-eyebrow"><%= product.category %></span>
                     <% } %>
-                    <h1 class="product-title"><%= product.name %></h1> 
+                    <h1 class="product-title"><%= product.name %></h1>
 
                     <div class="product-status-info">
                         <span class="status status-<%= product.status === 'В наявності' ? 'available' : 'preorder' %>">
@@ -180,7 +220,7 @@
                             <%= product.status || 'Під замовлення' %>
                         </span>
                         <% if (product.creation_time_info) { %>
-                            <span class="creation-time">Термін виготовлення: <strong><%= product.creation_time_info %> робочих днів</strong></span>
+                            <span class="creation-time">Термін виготовлення: <strong><%= /дн/i.test(product.creation_time_info) ? product.creation_time_info : product.creation_time_info + ' робочих днів' %></strong></span>
                         <% } %>
                     </div>
 
@@ -193,35 +233,69 @@
                         <% } %>
                         <% if (product.sku) { %>
                             <div class="spec-pill"><span title="Артикул">SKU:</span> <strong><%= product.sku %></strong></div>
-                        <% } %> 
+                        <% } %>
                     </div>
 
                     <% if (product.description) { %>
-                    <div class="product-info-card product-description" data-aos="fade-up" data-aos-delay="150">
+                    <div class="product-info-card product-description">
                         <h2>Опис виробу</h2>
-                        <div class="description-text" itemprop="description"><%- product.description.replace(/\n/g, '<br>') %></div>
+                        <div class="description-text"><%- formatDescription(product.description) %></div>
                     </div>
                     <% } %>
 
-                    <% if (product.materials && product.materials.length > 0) { %>
-                    <div class="product-info-card product-materials" data-aos="fade-up" data-aos-delay="200">
-                        <h2>Матеріали</h2>
-                        <ul><% product.materials.forEach(material => { %><li><%= material %></li><% }); %></ul>
-                    </div>
-                    <% } %>
+                    <!-- Преміальна група акордеонів -->
+                    <div class="product-accordions">
+                        <% if (product.materials && product.materials.length > 0) { %>
+                        <div class="product-acc-item is-open">
+                            <button type="button" class="product-acc-trigger" aria-expanded="true">
+                                <span><i class="fa-solid fa-leaf"></i> Матеріали та склад</span>
+                                <i class="fa-solid fa-chevron-down acc-chevron"></i>
+                            </button>
+                            <div class="product-acc-panel">
+                                <div class="product-acc-body product-materials">
+                                    <ul><% product.materials.forEach(material => { %><li><%= material %></li><% }); %></ul>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
 
-                    <% if (product.care_instructions) { %>
-                    <div class="product-info-card product-care" data-aos="fade-up" data-aos-delay="250">
-                        <h2>Рекомендації з догляду</h2>
-                        <p><%= product.care_instructions %></p>
+                        <% if (product.care_instructions) { %>
+                        <div class="product-acc-item <%= !(product.materials && product.materials.length > 0) ? 'is-open' : '' %>">
+                            <button type="button" class="product-acc-trigger" aria-expanded="<%= !(product.materials && product.materials.length > 0) ? 'true' : 'false' %>">
+                                <span><i class="fa-solid fa-hand-holding-droplet"></i> Рекомендації з догляду</span>
+                                <i class="fa-solid fa-chevron-down acc-chevron"></i>
+                            </button>
+                            <div class="product-acc-panel">
+                                <div class="product-acc-body product-care">
+                                    <p><%= product.care_instructions %></p>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
+
+                        <div class="product-acc-item">
+                            <button type="button" class="product-acc-trigger" aria-expanded="false">
+                                <span><i class="fa-solid fa-box-open"></i> Пакування, доставка та оплата</span>
+                                <i class="fa-solid fa-chevron-down acc-chevron"></i>
+                            </button>
+                            <div class="product-acc-panel">
+                                <div class="product-acc-body">
+                                    <ul class="product-delivery-list">
+                                        <li><strong>Подарункове пакування:</strong> кожен виріб пакується естетично з листівкою — готово до вручення.</li>
+                                        <li><strong>Доставка:</strong> Нова Пошта, Укрпошта по Україні, міжнародна доставка по світу та самовивіз у м. Бровари.</li>
+                                        <li><strong>Оплата:</strong> після узгодження деталей на офіційні реквізити рахунку ФОП.</li>
+                                        <li><strong>Персоналізація:</strong> за бажанням можемо змінити кольори ниток або додати пам'ятний напис.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <% } %>
 
                     <% if (product.tags && product.tags.length > 0) { %>
-                    <div class="product-tags" data-aos="fade-up" data-aos-delay="300">
+                    <div class="product-tags">
                         <strong>Теги:</strong>
                         <% product.tags.forEach((tag) => { %>
-                           <a href="/catalog?tags=<%= encodeURIComponent(tag) %>" class="tag-link">#<%= tag %></a>
+                           <a href="/catalog?tags=<%= encodeURIComponent(tag) %>" class="tag-link" rel="nofollow">#<%= tag %></a>
                         <% }); %>
                     </div>
                     <% } %>
@@ -232,25 +306,23 @@
                 <section class="similar-products-section section-padding" data-aos="fade-up">
                     <div class="text-center">
                         <span class="section-eyebrow">Схожі роботи</span>
-                        <h2 class="section-title">Вам також може сподобатися</h2> 
+                        <h2 class="section-title">Вам також може сподобатися</h2>
                     </div>
                     <div class="product-scroll-row">
                         <% similarProducts.forEach((similarProduct, index) => { %>
-                            <article class="product-card" data-aos="fade-up" data-aos-delay="<%= 80 + index * 50 %>">
+                            <% const simUrl = `/product/${similarProduct.slug || similarProduct._id}`; %>
+                            <article class="product-card" data-aos="fade-up" data-aos-delay="<%= 60 + index * 50 %>">
                                 <div class="product-image-wrapper">
-                                    <a href="/product/<%= similarProduct._id %>" aria-label="Переглянути деталі товару <%= similarProduct.name %>">
+                                    <a href="<%= simUrl %>" aria-label="Переглянути деталі товару <%= similarProduct.name %>">
                                         <%
                                             let simImgSrc = '/images/placeholder.svg';
                                             if (similarProduct.images && similarProduct.images.length > 0) {
                                                 const simImgSet = similarProduct.images[0];
-                                                if (simImgSet.medium && simImgSet.medium.url) {
-                                                    simImgSrc = simImgSet.medium.url;
-                                                } else if (simImgSet.thumb && simImgSet.thumb.url) {
-                                                    simImgSrc = simImgSet.thumb.url;
-                                                }
+                                                if (simImgSet.medium && simImgSet.medium.url) simImgSrc = simImgSet.medium.url;
+                                                else if (simImgSet.thumb && simImgSet.thumb.url) simImgSrc = simImgSet.thumb.url;
                                             }
                                         %>
-                                        <img src="<%= simImgSrc %>"
+                                        <img src="<%= cldImg(simImgSrc, 480) %>"
                                              alt="<%= similarProduct.name %>"
                                              width="300" height="400" loading="lazy"
                                              onerror="this.onerror=null; this.src='/images/placeholder.svg';">
@@ -258,12 +330,12 @@
                                     </a>
                                 </div>
                                 <div class="product-info">
-                                    <a href="/product/<%= similarProduct._id %>"><h3><%= similarProduct.name %></h3></a>
+                                    <a href="<%= simUrl %>"><h3 title="<%= similarProduct.name %>"><%= similarProduct.name %></h3></a>
                                     <p class="price">
                                         <% if (similarProduct.price !== undefined) { %>
                                             <%= formatPrice(similarProduct.price, selectedCurrency, exchangeRates, currencySymbols) %>
                                             <% if (similarProduct.maxPrice && similarProduct.maxPrice > similarProduct.price) { %>
-                                                - <%= formatPrice(similarProduct.maxPrice, selectedCurrency, exchangeRates, currencySymbols) %>
+– <%= formatPrice(similarProduct.maxPrice, selectedCurrency, exchangeRates, currencySymbols) %>
                                             <% } %>
                                         <% } else { %>
                                             Ціну не вказано
@@ -287,21 +359,48 @@
         </div>
     </main>
 
+    <% if (product && validImages.length > 0) { %>
+    <!-- Повноекранний Lightbox для детального перегляду вишивки -->
+    <div class="product-lightbox" id="productLightbox" aria-hidden="true" role="dialog" aria-label="Перегляд фото товару">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Закрити">&times;</button>
+        <% if (validImages.length > 1) { %>
+            <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Попереднє фото"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Наступне фото"><i class="fa-solid fa-chevron-right"></i></button>
+        <% } %>
+        <div class="lightbox-stage">
+            <img src="" alt="<%= product.name %>" id="lightboxImg">
+        </div>
+        <% if (validImages.length > 1) { %>
+            <div class="lightbox-counter" id="lightboxCounter">1 / <%= validImages.length %></div>
+        <% } %>
+    </div>
+    <% } %>
+
+    <% if (product) { %>
+    <!-- Липка нижня панель купівлі для мобільних -->
+    <div class="mobile-sticky-buy-bar" id="mobileStickyBuyBar" aria-hidden="true">
+        <div class="mobile-sticky-info">
+            <span class="mobile-sticky-name"><%= product.name %></span>
+            <strong class="mobile-sticky-price">
+                <%= product.price !== undefined ? formatPrice(product.price, selectedCurrency, exchangeRates, currencySymbols) : '' %>
+            </strong>
+        </div>
+        <button class="btn btn-primary btn-sm add-to-cart-button" data-product-id="<%= product._id %>" data-use-qty-input="true">
+            <i class="fas fa-shopping-bag"></i> В кошик
+        </button>
+    </div>
+    <% } %>
+
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="/js/product-page.js" defer></script>
-    <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script> 
+    <script src="/js/product-page.js?v=<%= appVersion %>" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
     <script>
       document.addEventListener('DOMContentLoaded', function() {
           if (typeof AOS !== 'undefined') {
-              AOS.init({
-                  once: true,
-                  duration: 650,
-                  easing: 'ease-out-cubic',
-                  offset: 50
-              });
-          } 
+              AOS.init({ once: true, duration: 650, easing: 'ease-out-cubic', offset: 50 });
+          }
       });
     </script>
 </body>

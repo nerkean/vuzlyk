@@ -1,0 +1,102 @@
+<%#
+  Спільний <head> для всіх публічних сторінок.
+  Використання (в <head>, ПІСЛЯ скриптлетів, що обчислюють змінні сторінки), у тегу виводу без екранування:
+
+    include('partials/head', { head: {
+        title: 'Заголовок сторінки',            // обов'язково
+        description: 'Мета-опис',               // необов'язково
+        robots: 'noindex',                      // за замовчуванням 'index, follow'
+        canonical: 'https://vuzlyk.com/...',    // необов'язково; без нього OG-теги не виводяться
+        ogImage: 'https://...',                 // за замовчуванням /images/og-image.jpg
+        ogType: 'product',                      // за замовчуванням 'website'
+        styles: ['/css/catalog-page.css'],      // CSS сторінки (після common.css)
+        aos: true,                              // підключити стилі анімацій AOS (локально, асинхронно)
+        preconnect: ['https://res.cloudinary.com']
+    } })
+
+  Усе специфічне (JSON-LD, preload головного зображення, article:* тощо) пишеться в сторінці ПІСЛЯ include.
+%>
+<%
+    const _h = (typeof head !== 'undefined' && head) ? head : {};
+    const _v = typeof appVersion !== 'undefined' ? appVersion : 1;
+    const _prod = typeof isProduction !== 'undefined' && isProduction;
+    const _base = (typeof baseUrl === 'string' && baseUrl) ? baseUrl : 'https://vuzlyk.com';
+    const _title = _h.title || 'Вузлик до вузлика — вишивка ручної роботи';
+    const _robots = _h.robots || 'index, follow';
+    const _ogImage = _h.ogImage ? new URL(_h.ogImage, _base).href : `${_base}/images/og-image.jpg`;
+    const _ga = typeof gaMeasurementId !== 'undefined' ? gaMeasurementId : null;
+    const _built = typeof cssBuilt !== 'undefined' && cssBuilt;
+    const _cssUrl = href => (_prod && _built && href.startsWith('/css/')) ? '/dist' + href : href;
+%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= _title %></title>
+<% if (_h.description) { %><meta name="description" content="<%= _h.description %>"><% } %>
+<meta name="robots" content="<%= _robots %>">
+<% if (_h.canonical) { %><link rel="canonical" href="<%= _h.canonical %>"><% } %>
+<% if (typeof csrfToken !== 'undefined' && csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
+
+<link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg">
+<link rel="shortcut icon" href="/images/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/images/favicon/site.webmanifest">
+<% (_h.preconnect || []).forEach(origin => { %><link rel="preconnect" href="<%= origin %>" crossorigin>
+<% }) %>
+<link rel="preload" href="/fonts/montserrat-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<%# Шрифт іконок (шапка: пошук, кошик, меню) — 9 КБ, щоб іконки з'являлись одразу %>
+<link rel="preload" href="/fonts/fa-solid-900-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+<%# Критичні стилі (блокують відмальовку навмисно — інакше сторінка «стрибає» без стилів) %>
+<%# У проді — мінімізовані копії з public/dist/css/ (npm run build) %>
+<link rel="stylesheet" href="<%= _cssUrl('/css/common.css') %>?v=<%= _v %>">
+<% (_h.styles || []).forEach(href => { %><link rel="stylesheet" href="<%= _cssUrl(href) %>?v=<%= _v %>">
+<% }) %>
+<%# Некритичні стилі — асинхронно %>
+<link rel="preload" href="/css/icons.css?v=<%= _v %>" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/css/icons.css?v=<%= _v %>"></noscript>
+<% if (_h.aos) { %>
+<link rel="preload" href="/vendor/aos/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/vendor/aos/aos.css"></noscript>
+<% } %>
+
+<% if (_h.canonical && !/noindex/.test(_robots)) { %>
+<meta property="og:title" content="<%= _title %>">
+<% if (_h.description) { %><meta property="og:description" content="<%= _h.description %>"><% } %>
+<meta property="og:image" content="<%= _ogImage %>">
+<meta property="og:url" content="<%= _h.canonical %>">
+<meta property="og:type" content="<%= _h.ogType || 'website' %>">
+<meta property="og:site_name" content="Вузлик до вузлика">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= _title %>">
+<% if (_h.description) { %><meta name="twitter:description" content="<%= _h.description %>"><% } %>
+<meta name="twitter:image" content="<%= _ogImage %>">
+<% } %>
+
+<% if (_prod && _ga) { %>
+<%# Google Analytics + Google Ads. Черга dataLayer створюється одразу (події не губляться),
+    а сам gtag.js вантажиться після першої взаємодії або через 3 с після завантаження — не заважає швидкості. %>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-17036727455');
+    gtag('config', '<%= _ga %>');
+    (function () {
+        var loaded = false;
+        function loadGtag() {
+            if (loaded) return; loaded = true;
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=<%= _ga %>';
+            document.head.appendChild(s);
+        }
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (e) {
+            window.addEventListener(e, loadGtag, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () { setTimeout(loadGtag, 3000); });
+    })();
+</script>
+<% } %>

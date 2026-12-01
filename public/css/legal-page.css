@@ -1,99 +1,154 @@
 .legal-page-main .container {
-    padding-top: 55px;
-    padding-bottom: 90px;
-    max-width: 940px;
+    padding-top: clamp(36px, 5vw, 56px);
+    padding-bottom: clamp(64px, 7vw, 96px);
+    max-width: 920px;
 }
 
 .legal-header {
-    margin-bottom: 40px;
+    margin-bottom: 36px;
 }
 
 .legal-page-main .page-title {
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .last-updated {
     text-align: center;
-    font-size: 0.92em;
+    font-size: 0.92rem;
     font-family: var(--font-serif);
     font-style: italic;
-    color: var(--color-text-light);
+    color: var(--color-text-muted);
     margin-bottom: 0;
 }
 
 .legal-card {
-    background: var(--color-white);
-    border-radius: var(--border-radius-main);
-    padding: 50px 55px;
-    border: 1px solid rgba(184, 142, 101, 0.18);
+    background: var(--color-surface);
+    border-radius: var(--border-radius-lg);
+    padding: clamp(28px, 4.5vw, 52px) clamp(22px, 5vw, 54px);
+    border: 1px solid var(--color-border);
     box-shadow: var(--box-shadow-light);
 }
 
 .legal-page-main section {
-    margin-bottom: 36px;
+    margin-bottom: 34px;
 }
+
 .legal-page-main section:last-child {
     margin-bottom: 0;
 }
 
 .legal-page-main section h2 {
-    font-size: 1.45em;
+    font-size: 1.38rem;
     font-weight: 800;
-    margin-top: 0;
-    margin-bottom: 16px;
+    margin: 0 0 14px;
     padding-bottom: 10px;
-    border-bottom: 2px solid var(--color-background);
+    border-bottom: 1px solid var(--color-border);
     color: var(--color-text);
 }
 
 .legal-page-main section p {
     margin-bottom: 1em;
-    line-height: 1.8;
+    line-height: 1.78;
     color: var(--color-text-light);
 }
+
 .legal-page-main section p:last-child {
     margin-bottom: 0;
 }
 
 .legal-page-main section a {
     color: var(--color-accent-dark);
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
 .legal-page-main section a:hover {
     color: var(--color-accent);
 }
 
 .legal-page-main section ul {
     list-style: disc;
-    margin-left: 20px;
+    margin-left: 18px;
     margin-bottom: 1em;
-    padding-left: 15px;
+    padding-left: 14px;
 }
+
 .legal-page-main section ul ul {
     list-style: circle;
     margin-top: 8px;
 }
+
 .legal-page-main section li {
-    margin-bottom: 10px;
-    line-height: 1.75;
+    margin-bottom: 9px;
+    line-height: 1.74;
     color: var(--color-text-light);
 }
+
 .legal-page-main section li::marker {
     color: var(--color-accent);
 }
 
 @media (max-width: 768px) {
-    .legal-page-main .container {
-        padding-top: 35px;
-        padding-bottom: 60px;
-    }
-    .legal-card {
-        padding: 30px 22px;
-    }
     .legal-page-main section h2 {
-        font-size: 1.28em;
+        font-size: 1.22rem;
     }
+}
+
+.legal-breadcrumbs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 0.86rem;
+    color: var(--color-text-muted);
+    margin-bottom: 18px;
+}
+
+.legal-breadcrumbs a {
+    color: var(--color-text-light);
+    font-weight: 500;
+}
+
+.legal-breadcrumbs a:hover {
+    color: var(--color-accent-dark);
+}
+
+.legal-toc {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+}
+
+.legal-toc a {
+    padding: 6px 14px;
+    border-radius: var(--border-radius-pill);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.legal-toc a:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-white);
+}
+
+.legal-card section[id] {
+    scroll-margin-top: 96px;
+}
+
+.legal-footer-nav {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
 }

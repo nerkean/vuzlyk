@@ -1,39 +1,15 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вхід - Вузлик до вузлика</title>
-    <meta name="description" content="Вхід до вашого облікового запису на сайті майстерні вишивки Вузлик до вузлика.">
-    <meta name="robots" content="noindex">
+    <%- include('partials/head', { head: {
+        title: "Вхід — Вузлик до вузлика",
+        description: "Вхід до вашого облікового запису на сайті майстерні вишивки Вузлик до вузлика.",
+        robots: "noindex",
+        styles: ['/css/auth.css']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/auth.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-
     <%- include('partials/header') %>
 
     <main>
@@ -63,21 +39,32 @@
                     </div>
                 <% } %>
 
-                <form action="/login" method="POST" class="auth-form">
+                <form action="/login" method="POST" class="auth-form" id="loginForm">
                     <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <% } %>
+
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" class="form-control" placeholder="example@mail.com" required autofocus>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="example@mail.com" autocomplete="email" required autofocus>
                     </div>
+
                     <div class="form-group">
                         <label for="password">Пароль</label>
-                        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                        <div class="password-input-wrap">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
+                            <button type="button" class="password-toggle-btn" data-target="password" aria-label="Показати пароль" title="Показати пароль">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
+
                     <div class="form-group text-center">
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">Увійти <i class="fa-solid fa-right-to-bracket"></i></button>
+                        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width: 100%;">
+                            Увійти <i class="fa-solid fa-right-to-bracket"></i>
+                        </button>
                     </div>
+
                     <div class="divider-or">або</div>
 
                     <div class="form-group text-center">
@@ -104,6 +91,29 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="/js/login.js" defer></script>
+    <script src="/js/login.js?v=<%= appVersion %>" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                if (!input) return;
+                const isPwd = input.type === 'password';
+                input.type = isPwd ? 'text' : 'password';
+                btn.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+                btn.setAttribute('aria-label', isPwd ? 'Сховати пароль' : 'Показати пароль');
+            });
+        });
+
+        const form = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+        if (form && submitBtn) {
+            form.addEventListener('submit', () => {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+        }
+    });
+    </script>
 </body>
 </html>

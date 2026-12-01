@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%
     const optimizeImg = (url, params) => {
@@ -12,58 +10,35 @@
         }
         return url;
     };
+    const _postCustomId = typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150';
+    const _plainContent = (post && post.content ? post.content : '').replace(/<[^>]*>/g, ' ').trim();
+    const _wordCount = _plainContent ? _plainContent.split(/\s+/).filter(Boolean).length : 0;
+    const _readingTime = Math.max(1, Math.ceil(_wordCount / 180));
     %>
 
-    <title><%= pageTitle %></title>
-    <meta name="description" content="<%= metaDescription %>">
-    <meta name="robots" content="index, follow">
-    <% if (locals.canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>" /><% } %>
+    <%- include('../partials/head', { head: {
+        title: (pageTitle),
+        description: (metaDescription),
+        robots: "index, follow",
+        canonical: (locals.canonicalUrl || null),
+        ogImage: (optimizeImg(ogImage, 'w_1200,c_limit')),
+        ogType: "article",
+        styles: ['/css/blog-page.css'],
+        aos: true,
+        preconnect: ['https://res.cloudinary.com']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
     <% if (post && post.imageUrl) { %>
-        <link rel="preload" 
-              as="image" 
+        <link rel="preload"
+              as="image"
               href="<%= optimizeImg(post.imageUrl, 'w_800,c_limit') %>"
-              imagesrcset="<%= optimizeImg(post.imageUrl, 'w_400,c_limit') %> 400w, 
-                           <%= optimizeImg(post.imageUrl, 'w_800,c_limit') %> 800w, 
+              imagesrcset="<%= optimizeImg(post.imageUrl, 'w_400,c_limit') %> 400w,
+                           <%= optimizeImg(post.imageUrl, 'w_800,c_limit') %> 800w,
                            <%= optimizeImg(post.imageUrl, 'w_1200,c_limit') %> 1200w"
               imagesizes="(max-width: 768px) 100vw, 900px"
               fetchpriority="high">
     <% } %>
 
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="stylesheet" href="/css/common.css"> 
-    <link rel="stylesheet" href="/css/blog-page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-    <meta property="og:title" content="<%= pageTitle %>">
-    <meta property="og:description" content="<%= metaDescription %>">
-    <meta property="og:image" content="<%= optimizeImg(ogImage, 'w_1200,c_limit') %>">
-    <meta property="og:url" content="<%= locals.canonicalUrl %>">
-    <meta property="og:type" content="article">
     <% if (post.publishedAt) { %><meta property="article:published_time" content="<%= new Date(post.publishedAt).toISOString() %>"><% } %>
     <% if (post.updatedAt) { %><meta property="article:modified_time" content="<%= new Date(post.updatedAt).toISOString() %>"><% } %>
     <% if (post.authorDisplay) { %><meta property="article:author" content="<%= locals.baseUrl || 'https://vuzlyk.com' %>"><% } %>
@@ -72,12 +47,7 @@
     <meta property="article:tag" content="<%= tag %>">
         <% }); %>
     <% } %>
-    <meta property="og:site_name" content="Вузлик до вузлика">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<%= pageTitle %>">
-    <meta name="twitter:description" content="<%= metaDescription %>">
-    <meta name="twitter:image" content="<%= optimizeImg(ogImage, 'w_1200,c_limit') %>">
-    
+
 <% if (typeof jsonLd !== 'undefined') { %>
     <script type="application/ld+json">
         <%- JSON.stringify(jsonLd) %>
@@ -99,15 +69,15 @@
                 <span class="current-crumb"><%= post.title %></span>
             </nav>
 
-            <article class="blog-article"> 
+            <article class="blog-article">
                 <% if (post.imageUrl) { %>
-                    <figure class="article-image-container" data-aos="fade-in" data-aos-duration="800">
-                        <img src="<%= optimizeImg(post.imageUrl, 'w_800,c_limit') %>" 
-                             srcset="<%= optimizeImg(post.imageUrl, 'w_400,c_limit') %> 400w, 
-                                     <%= optimizeImg(post.imageUrl, 'w_800,c_limit') %> 800w, 
+                    <figure class="article-image-container">
+                        <img src="<%= optimizeImg(post.imageUrl, 'w_800,c_limit') %>"
+                             srcset="<%= optimizeImg(post.imageUrl, 'w_400,c_limit') %> 400w,
+                                     <%= optimizeImg(post.imageUrl, 'w_800,c_limit') %> 800w,
                                      <%= optimizeImg(post.imageUrl, 'w_1200,c_limit') %> 1200w"
                              sizes="(max-width: 768px) 100vw, 900px"
-                             alt="Головне зображення для статті <%= post.title %>" 
+                             alt="Головне зображення для статті <%= post.title %>"
                              class="article-image"
                              width="1200"
                              height="675"
@@ -116,29 +86,32 @@
                     </figure>
                 <% } %>
 
-                <div class="article-content-wrapper <%= !post.imageUrl ? 'no-hero-image' : '' %>"> 
-                    <header class="article-header" data-aos="fade-up">
+                <div class="article-content-wrapper <%= !post.imageUrl ? 'no-hero-image' : '' %>">
+                    <header class="article-header">
                         <span class="section-eyebrow">Стаття майстерні</span>
                         <h1 class="article-title"><%= post.title %></h1>
-                        <% if (post.publishedAt) { %>
-                            <div class="article-meta-wrapper">
-                                <p class="article-meta">
+                        <div class="article-meta-wrapper">
+                            <p class="article-meta">
+                                <% if (post.publishedAt) { %>
                                     <span class="article-date" title="Дата публікації">
                                         <i class="far fa-calendar-alt"></i> <%= new Date(post.publishedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) %>
                                     </span>
-                                    <% if (post.authorDisplay) { %>
-                                        <span class="article-author" title="Автор">
-                                            <i class="far fa-user"></i> <%= post.authorDisplay %>
-                                        </span>
-                                    <% } %>
-                                    <% if (post.views > 0) { %>
-                                        <span class="article-views" title="Перегляди">
-                                            <i class="far fa-eye"></i> <%= post.views %>
-                                        </span>
-                                    <% } %>
-                                </p>
-                            </div>
-                        <% } %>
+                                <% } %>
+                                <% if (post.authorDisplay) { %>
+                                    <span class="article-author" title="Автор">
+                                        <i class="far fa-user"></i> <%= post.authorDisplay %>
+                                    </span>
+                                <% } %>
+                                <span class="article-read-time" title="Орієнтовний час читання">
+                                    <i class="far fa-clock"></i> <%= _readingTime %> хв читання
+                                </span>
+                                <% if (post.views > 0) { %>
+                                    <span class="article-views" title="Перегляди">
+                                        <i class="far fa-eye"></i> <%= post.views %>
+                                    </span>
+                                <% } %>
+                            </p>
+                        </div>
                     </header>
 
                     <div class="article-content typography" data-aos="fade-up" data-aos-delay="100">
@@ -158,33 +131,44 @@
                         <div class="article-share">
                             <strong><i class="fas fa-share-alt"></i> Поділитися:</strong>
                             <div class="share-buttons">
-                                <a href="#" class="share-btn telegram" onclick="shareTelegram(event)" title="Поділитися в Telegram">
+                                <a href="#" class="share-btn telegram" onclick="shareTelegram(event)" title="Поділитися в Telegram" aria-label="Поділитися в Telegram">
                                     <i class="fab fa-telegram-plane"></i>
                                 </a>
-                                <a href="#" class="share-btn facebook" onclick="shareFacebook(event)" title="Поділитися у Facebook">
+                                <a href="#" class="share-btn facebook" onclick="shareFacebook(event)" title="Поділитися у Facebook" aria-label="Поділитися у Facebook">
                                     <i class="fab fa-facebook-f"></i>
                                 </a>
-                                <button class="share-btn copy-link" onclick="copyLink(event)" title="Скопіювати посилання">
+                                <button type="button" class="share-btn copy-link" onclick="copyLink(event)" title="Скопіювати посилання" aria-label="Скопіювати посилання">
                                     <i class="fas fa-link"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="article-navigation" data-aos="fade-up" data-aos-delay="200">
+                    <!-- Преміальний CTA-блок у статті -->
+                    <div class="article-cta-box" data-aos="fade-up">
+                        <span class="blog-cta-pill"><i class="fa-solid fa-gift"></i> Ручна робота з душею</span>
+                        <h3>Шукаєте особливу вишивку для себе або на подарунок?</h3>
+                        <p>Перегляньте готову колекцію або замовте вишивку за власним ескізом — з естетичним пакуванням та листівкою.</p>
+                        <div class="article-cta-buttons">
+                            <a href="/catalog" class="btn btn-primary">Переглянути каталог <i class="fa-solid fa-arrow-right"></i></a>
+                            <a href="/product/<%= _postCustomId %>" class="btn btn-blog-ghost">Своя вишивка</a>
+                        </div>
+                    </div>
+
+                    <div class="article-navigation" data-aos="fade-up" data-aos-delay="180">
                         <a href="/blog" class="btn btn-secondary">
                             <i class="fas fa-arrow-left" style="margin-right: 8px; margin-left: 0;"></i> Повернутися до всіх статей
                         </a>
                     </div>
-                </div> 
+                </div>
             </article>
         </div>
     </main>
 
     <%- include('../partials/footer') %>
 
-    <script src="/dist/main.bundle.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
     <script defer>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof AOS !== 'undefined') { AOS.init({ once: true, duration: 650, offset: 50 }); }
@@ -195,31 +179,31 @@
                 const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
                 const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
                 if (progressBar) progressBar.style.width = scrolled + '%';
-            });
+            }, { passive: true });
         });
 
         function shareTelegram(e) {
             e.preventDefault();
             const url = encodeURIComponent(window.location.href);
             const title = encodeURIComponent(document.title);
-            window.open(`https://t.me/share/url?url=${url}&text=${title}`, '_blank');
+            window.open(`https://t.me/share/url?url=${url}&text=${title}`, '_blank', 'noopener');
         }
 
         function shareFacebook(e) {
             e.preventDefault();
             const url = encodeURIComponent(window.location.href);
-            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank', 'width=600,height=400');
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank', 'width=600,height=400,noopener');
         }
 
         function copyLink(e) {
             e.preventDefault();
             const btn = e.currentTarget;
             const icon = btn.querySelector('i');
-            
+
             navigator.clipboard.writeText(window.location.href).then(() => {
                 btn.classList.add('success');
                 icon.className = 'fas fa-check';
-                
+
                 setTimeout(() => {
                     btn.classList.remove('success');
                     icon.className = 'fas fa-link';

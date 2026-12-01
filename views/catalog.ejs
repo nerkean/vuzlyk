@@ -1,19 +1,33 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%
-        const defaultTitle = 'Каталог Вишивки Ручної Роботи - Вузлик до вузлика';
+        const defaultTitle = 'Каталог Вишивки Ручної Роботи — Вузлик до вузлика';
         const defaultDescription = 'Перегляньте каталог унікальної вишивки ручної роботи від майстерні Вузлик до вузлика. Замовляйте ексклюзивні вишиті картини, авторський одяг, шопери та прикраси.';
-        const pageTitle = (typeof locals.pageTitle !== 'undefined' && locals.pageTitle) ? locals.pageTitle + ' - Вузлик до вузлика' : defaultTitle;
+        const currentPage = typeof locals.currentPage === 'number' && locals.currentPage > 0 ? locals.currentPage : 1;
+        const totalPages = typeof locals.totalPages === 'number' && locals.totalPages > 0 ? locals.totalPages : 1;
+        const limit = typeof locals.limit === 'number' && locals.limit > 0 ? locals.limit : 12;
+
+        const baseTitle = (typeof locals.pageTitle !== 'undefined' && locals.pageTitle) ? locals.pageTitle + ' — Вузлик до вузлика' : defaultTitle;
+        const pageTitle = currentPage > 1 ? `${baseTitle} (Сторінка ${currentPage})` : baseTitle;
         const metaDescription = (typeof locals.metaDescription !== 'undefined' && locals.metaDescription) ? locals.metaDescription : defaultDescription;
-        const pageHeading = (typeof locals.pageHeading !== 'undefined' && locals.pageHeading) ? locals.pageHeading : (typeof locals.pageTitle !== 'undefined' ? locals.pageTitle : 'Каталог');
-        const baseUrl = process.env.BASE_URL || 'https://vuzlyk.com'; 
-        const pageUrlPath = typeof locals.originalUrl !== 'undefined' ? locals.originalUrl : '/catalog';
-        const canonicalUrl = new URL(pageUrlPath, baseUrl).href;
-        
+        const pageHeading = (typeof locals.pageHeading !== 'undefined' && locals.pageHeading) ? locals.pageHeading : 'Каталог';
+        const _baseUrl = (typeof locals.baseUrl === 'string' && locals.baseUrl) ? locals.baseUrl : 'https://vuzlyk.com';
+
+        const q = locals.query || {};
+        const hasFilterParams = Boolean(
+            q.price_from || q.price_to || q.status || q.tags ||
+            (q.sort && q.sort !== 'default') || q.currency
+        );
+        const categorySlug = (typeof locals.categorySlug === 'string' && locals.categorySlug) ? locals.categorySlug : null;
+        const categoryPath = `/catalog/${categorySlug ? encodeURIComponent(categorySlug) : 'all'}`;
+        const cleanCategoryUrl = `${_baseUrl}${categoryPath}`;
+
+        const canonicalUrl = (!hasFilterParams && currentPage > 1)
+            ? `${cleanCategoryUrl}?page=${currentPage}`
+            : cleanCategoryUrl;
+
         let ogProductImageUrl = null;
         if (typeof locals.products !== 'undefined' && locals.products.length > 0 && locals.products[0].images && locals.products[0].images.length > 0) {
             const firstProductImageSet = locals.products[0].images[0];
@@ -23,152 +37,90 @@
                 ogProductImageUrl = firstProductImageSet.medium.url;
             }
         }
-        const ogImageUrl = ogProductImageUrl ? new URL(ogProductImageUrl, baseUrl).href : new URL('/images/og-image.jpg', baseUrl).href;
-
-        const currentPage = typeof locals.currentPage === 'number' && locals.currentPage > 0 ? locals.currentPage : 1; 
-        const limit = typeof locals.limit === 'number' && locals.limit > 0 ? locals.limit : 12; 
+        const ogImageUrl = ogProductImageUrl ? new URL(ogProductImageUrl, _baseUrl).href : new URL('/images/og-image.jpg', _baseUrl).href;
     %>
 
-    <title><%= pageTitle %></title>
-    <meta name="description" content="<%= metaDescription %>">
-    <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+    <%- include('partials/head', { head: {
+        title: (pageTitle),
+        description: (metaDescription),
+        robots: (locals.isProduction && !hasFilterParams) ? 'index, follow' : 'noindex, follow',
+        canonical: (canonicalUrl),
+        ogImage: (ogImageUrl),
+        styles: ['/css/catalog-page.css'],
+        aos: true,
+        preconnect: ['https://res.cloudinary.com']
+    } }) %>
 
-    <% if (locals.isProduction) { %>
-        <meta name="robots" content="index, follow"> 
-    <% } else { %>
-        <meta name="robots" content="noindex, nofollow"> 
+    <% if (typeof locals.firstProductImageUrl === 'string' && locals.firstProductImageUrl) { %>
+        <link rel="preload" href="<%= cldImg(locals.firstProductImageUrl, 480) %>" as="image" fetchpriority="high">
     <% } %>
 
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455'); 
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="canonical" href="<%= canonicalUrl %>" />
-    <meta property="og:title" content="<%= pageTitle %>">
-    <meta property="og:description" content="<%= metaDescription %>">
-    <meta property="og:image" content="<%= ogImageUrl %>">
-    <meta property="og:url" content="<%= canonicalUrl %>">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Вузлик до вузлика">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<%= pageTitle %>">
-    <meta name="twitter:description" content="<%= metaDescription %>">
-    <meta name="twitter:image" content="<%= ogImageUrl %>">
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <% if (typeof locals.products !== 'undefined' && locals.products.length > 0 && locals.products[0].images && locals.products[0].images.length > 0) { %>
-        <% const firstProductImageSet = locals.products[0].images[0]; %>
-        <% if (firstProductImageSet.medium && firstProductImageSet.medium.url) { %>
-            <link rel="preload" href="<%= firstProductImageSet.medium.url %>" as="image">
-        <% } else if (firstProductImageSet.thumb && firstProductImageSet.thumb.url) { %>
-            <link rel="preload" href="<%= firstProductImageSet.thumb.url %>" as="image">
-        <% } %>
-    <% } %>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/catalog-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" integrity="sha512-1cK78a1o+ht2JcaW6g8OXYwqpev9+6GqOkz9xmBN9iUUhIndKtxwILGWYOSibOKjLsEdjyjZvYDq/cZwNeak0w==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <%- include('partials/header') %>
 
 <script type="application/ld+json">
 <%
-  const currentCanonicalUrl = typeof locals.canonicalUrl === 'string' ? locals.canonicalUrl : ((typeof locals.baseUrl === 'string' ? locals.baseUrl : 'https://vuzlyk.com') + '/catalog');
-  const currentPageTitle = typeof locals.pageTitle === 'string' ? locals.pageTitle : 'Каталог товарів - Вузлик до вузлика';
-  const currentMetaDescription = typeof locals.metaDescription === 'string' ? locals.metaDescription : 'Перегляньте наш каталог вишивки ручної роботи.';
-  const currentBaseUrl = typeof locals.baseUrl === 'string' ? locals.baseUrl : 'https://vuzlyk.com';
-  const currentPageHeading = typeof locals.pageHeading === 'string' ? locals.pageHeading : 'Каталог товарів';
-  
   const currentProducts = Array.isArray(locals.products) ? locals.products : [];
-  const currentCurrentPage = typeof locals.currentPage === 'number' ? locals.currentPage : 1;
-  const currentLimit = typeof locals.limit === 'number' ? locals.limit : 12;
   const currentProductCount = typeof locals.count === 'number' ? locals.count : currentProducts.length;
-  const currentExchangeRates = typeof locals.exchangeRates === 'object' && locals.exchangeRates !== null ? locals.exchangeRates : { "UAH": 1 };
-  const currentSelectedCurrency = typeof locals.selectedCurrency === 'string' ? locals.selectedCurrency : 'UAH';
+
+  const breadcrumbList = [
+    { "@type": "ListItem", "position": 1, "name": "Головна", "item": _baseUrl + "/" },
+    { "@type": "ListItem", "position": 2, "name": "Каталог", "item": _baseUrl + "/catalog" }
+  ];
+  {
+    breadcrumbList.push({
+      "@type": "ListItem",
+      "position": 3,
+      "name": pageHeading,
+      "item": cleanCategoryUrl
+    });
+  }
 
   const graph = [
     {
       "@type": "CollectionPage",
-      "@id": currentCanonicalUrl,
-      "url": currentCanonicalUrl,
-      "name": currentPageTitle,
-      "description": currentMetaDescription,
+      "@id": canonicalUrl,
+      "url": canonicalUrl,
+      "name": pageTitle,
+      "description": metaDescription,
       "inLanguage": "uk",
       "isPartOf": {
         "@type": "WebSite",
-        "@id": currentBaseUrl + "/#website",
-        "url": currentBaseUrl + "/",
+        "@id": _baseUrl + "/#website",
+        "url": _baseUrl + "/",
         "name": "Вузлик до вузлика"
       },
-      "breadcrumb": {
-        "@id": currentCanonicalUrl + "#breadcrumb"
-      },
-      "mainEntity": { "@id": currentCanonicalUrl + "#itemlist" }
+      "breadcrumb": { "@id": canonicalUrl + "#breadcrumb" },
+      "mainEntity": { "@id": canonicalUrl + "#itemlist" }
     },
     {
       "@type": "BreadcrumbList",
-      "@id": currentCanonicalUrl + "#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Головна",
-          "item": currentBaseUrl + "/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": currentPageHeading,
-          "item": currentCanonicalUrl
-        }
-      ]
+      "@id": canonicalUrl + "#breadcrumb",
+      "itemListElement": breadcrumbList
     }
   ];
 
   if (currentProducts.length > 0) {
     const itemList = {
       "@type": "ItemList",
-      "@id": currentCanonicalUrl + "#itemlist",
-      "name": "Список товарів: " + currentPageHeading,
+      "@id": canonicalUrl + "#itemlist",
+      "name": "Список товарів: " + pageHeading,
       "numberOfItems": currentProductCount,
       "itemListElement": currentProducts.map((product, index) => {
-        const productUrl = `${currentBaseUrl}/product/${product.slug || product._id}`;
+        const productUrl = `${_baseUrl}/product/${product.slug || product._id}`;
         const itemProduct = {
           "@type": "Product",
           "@id": productUrl,
           "url": productUrl,
           "name": product.name || "Назва товару",
           "sku": product.sku || `VUZLYK-${product._id}`,
-          "brand": {
-            "@type": "Organization",
-            "name": "Вузлик до вузлика",
-            "url": currentBaseUrl
-          },
+          "brand": { "@type": "Brand", "name": "Вузлик до вузлика" },
           "offers": {
             "@type": "Offer",
             "url": productUrl,
-            "price": (parseFloat(product.price || 0) * (currentExchangeRates[currentSelectedCurrency] || 1)).toFixed(2),
-            "priceCurrency": currentSelectedCurrency,
+            "price": parseFloat(product.price || 0).toFixed(2),
+            "priceCurrency": "UAH",
             "availability": (product.status === 'В наявності' ? "https://schema.org/InStock" : "https://schema.org/PreOrder"),
             "itemCondition": "https://schema.org/NewCondition"
           }
@@ -176,26 +128,24 @@
 
         if (product.images && product.images.length > 0 && product.images[0]) {
           const img = product.images[0];
-          let imageUrlPath = img.medium?.url || img.thumb?.url;
+          const imageUrlPath = img.medium?.url || img.thumb?.url;
           if (imageUrlPath && typeof imageUrlPath === 'string') {
-            try { itemProduct.image = new URL(imageUrlPath, currentBaseUrl).href; } catch (e) {}
+            try { itemProduct.image = new URL(imageUrlPath, _baseUrl).href; } catch (e) {}
           }
         }
 
-        let cleanDescription = "";
         const sourceDescription = product.summary || product.description || "";
-        if (typeof sourceDescription === 'string') {
-            cleanDescription = sourceDescription.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().substring(0, 160);
-        }
+        const cleanDescription = typeof sourceDescription === 'string'
+          ? sourceDescription.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().substring(0, 160)
+          : '';
         if (cleanDescription) itemProduct.description = cleanDescription;
-        
-        if (product.category && typeof product.category === 'string') itemProduct.category = product.category;
-        if (product.materials && Array.isArray(product.materials) && product.materials.length > 0) itemProduct.material = product.materials.join(', ');
-        if (product.colors && Array.isArray(product.colors) && product.colors.length > 0) itemProduct.color = product.colors.join(', ');
+        if (product.category) itemProduct.category = product.category;
+        if (Array.isArray(product.materials) && product.materials.length > 0) itemProduct.material = product.materials.join(', ');
+        if (Array.isArray(product.colors) && product.colors.length > 0) itemProduct.color = product.colors.join(', ');
 
         return {
           "@type": "ListItem",
-          "position": (currentCurrentPage - 1) * currentLimit + index + 1,
+          "position": (currentPage - 1) * limit + index + 1,
           "item": itemProduct
         };
       })
@@ -208,9 +158,25 @@
 
     <main class="catalog-page-main">
         <div class="container">
+            <nav class="catalog-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <a href="/catalog">Каталог</a>
+                <span>/</span>
+                <span aria-current="page"><%= pageHeading %></span>
+            </nav>
+
             <div class="page-header text-center">
                 <span class="section-eyebrow">Ручна робота</span>
                 <h1 class="page-title"><%= pageHeading %></h1>
+            </div>
+
+            <!-- Швидке перемикання категорій -->
+            <div class="catalog-category-pills" role="navigation" aria-label="Швидкий вибір категорії">
+                <a href="/catalog/all" class="cat-pill <%= !categorySlug ? 'is-active' : '' %>">Усі вироби</a>
+                <% (locals.categories || []).forEach(cat => { %>
+                    <a href="/catalog/<%= cat.slug %>" class="cat-pill <%= categorySlug === cat.slug ? 'is-active' : '' %>"><%= cat.name %></a>
+                <% }); %>
             </div>
 
             <div class="catalog-layout">
@@ -222,7 +188,7 @@
                     Фільтри та Сортування
                 </button>
 
-                <aside class="catalog-sidebar" data-aos="fade-right" data-aos-once="true" id="filter-sidebar">
+                <aside class="catalog-sidebar" id="filter-sidebar">
                     <h2 class="sidebar-title">
                         <span>Фільтри</span>
                         <button type="button" class="close-filters-btn" id="close-filters-btn" aria-label="Закрити фільтри">&times;</button>
@@ -250,7 +216,7 @@
                                     <label for="status-available">В наявності</label>
                                 </div>
                                 <div class="filter-option">
-                                    <input type="checkbox" id="status-order" name="status" value="pid_zamovlennya" 
+                                    <input type="checkbox" id="status-order" name="status" value="pid_zamovlennya"
                                         <%= (locals.query && locals.query.status && (Array.isArray(locals.query.status) ? locals.query.status.includes('pid_zamovlennya') : locals.query.status === 'pid_zamovlennya')) ? 'checked' : '' %>>
                                     <label for="status-order">Під замовлення</label>
                                 </div>
@@ -297,56 +263,71 @@
 
                     <div class="product-grid"
                          id="product-grid-container"
+                         data-is-logged-in="<%= Boolean(locals.currentUser) %>"
+                         data-wishlist-ids='<%- JSON.stringify(Array.from(locals.wishlistIds || [])) %>'
                          data-currency="<%= locals.selectedCurrency || 'UAH' %>"
                          data-rates='<%- JSON.stringify(locals.exchangeRates || {}) %>'
                          data-symbols='<%- JSON.stringify(locals.currencySymbols || {}) %>'>
 
                         <% if (typeof locals.products !== 'undefined' && locals.products.length > 0) { %>
                             <% locals.products.forEach((product, index) => { %>
-                                <% 
+                                <%
+                                    const productUrl = `/product/${product.slug || product._id}`;
                                     let staticImgSrc = '/images/placeholder.svg';
+                                    let secondaryImgSrc = null;
                                     if (product.images && product.images.length > 0) {
                                         const imgSet = product.images[0];
-                                        if (imgSet.medium && typeof imgSet.medium === 'object' && imgSet.medium.url) {
-                                            staticImgSrc = imgSet.medium.url;
-                                        } else if (imgSet.thumb && typeof imgSet.thumb === 'object' && imgSet.thumb.url) {
-                                            staticImgSrc = imgSet.thumb.url;
-                                        } else if (typeof imgSet.medium === 'string' && imgSet.medium.trim() !== '') {
-                                            staticImgSrc = imgSet.medium;
-                                        } else if (typeof imgSet.thumb === 'string' && imgSet.thumb.trim() !== '') {
-                                            staticImgSrc = imgSet.thumb;
+                                        if (imgSet?.medium?.url) staticImgSrc = imgSet.medium.url;
+                                        else if (imgSet?.thumb?.url) staticImgSrc = imgSet.thumb.url;
+                                        else if (typeof imgSet?.medium === 'string' && imgSet.medium.trim() !== '') staticImgSrc = imgSet.medium;
+                                        else if (typeof imgSet?.thumb === 'string' && imgSet.thumb.trim() !== '') staticImgSrc = imgSet.thumb;
+
+                                        if (product.images.length > 1) {
+                                            const imgSet2 = product.images[1];
+                                            if (imgSet2?.medium?.url) secondaryImgSrc = imgSet2.medium.url;
+                                            else if (imgSet2?.thumb?.url) secondaryImgSrc = imgSet2.thumb.url;
                                         }
                                     }
                                     const livePhotoUrl = product.livePhotoUrl || '';
                                     const livePhotoType = livePhotoUrl.endsWith('.gif') ? 'gif' : (livePhotoUrl.endsWith('.mp4') || livePhotoUrl.endsWith('.webm') ? 'video' : 'unknown');
+                                    const isInStock = product.status === 'В наявності';
                                 %>
-                                <article class="product-card" 
-                                         data-aos="fade-up" 
-                                         data-aos-delay="<%= (index % 4) * 50 %>" 
-                                         data-aos-once="true"
-                                         data-static-image-url="<%= staticImgSrc %>"
+                                <article class="product-card <%= (!livePhotoUrl && secondaryImgSrc) ? 'has-secondary-img' : '' %>"
+                                         <%- (index >= 4) ? 'data-aos="fade-up" data-aos-delay="' + ((index % 4) * 50) + '" data-aos-once="true"' : '' %>
+                                         data-static-image-url="<%= cldImg(staticImgSrc, 480) %>"
                                          <% if (livePhotoUrl) { %>
                                             data-live-photo-url="<%= livePhotoUrl %>"
                                             data-live-photo-type="<%= livePhotoType %>"
                                          <% } %>>
                                     <div class="product-image-wrapper">
-                                        <a href="/product/<%= product._id %>" aria-label="Переглянути деталі товару <%= product.name %>">
-                                            <img class="product-card-image static-image" 
-                                                 src="<%= staticImgSrc %>"
-                                                 alt="<%= product.name %>"
+                                        <span class="card-status-badge <%= isInStock ? 'is-available' : 'is-preorder' %>">
+                                            <%= isInStock ? 'В наявності' : 'Під замовлення' %>
+                                        </span>
+                                        <a href="<%= productUrl %>" aria-label="Переглянути деталі товару <%= product.name %>">
+                                            <img class="product-card-image static-image"
+                                                 src="<%= cldImg(staticImgSrc, 480) %>"
+                                                 alt="<%= product.name %> — ручна вишивка"
                                                  width="300" height="400"
                                                  <%= (index === 0 && currentPage === 1) ? 'fetchpriority="high"' : 'loading="lazy"' %>
                                                  onerror="this.onerror=null; this.src='/images/placeholder.svg';">
-                                            
+
+                                            <% if (!livePhotoUrl && secondaryImgSrc) { %>
+                                                <img class="product-card-image secondary-hover-image"
+                                                     src="<%= cldImg(secondaryImgSrc, 480) %>"
+                                                     alt="Деталь <%= product.name %>"
+                                                     width="300" height="400" loading="lazy"
+                                                     onerror="this.remove();">
+                                            <% } %>
+
                                             <% if (livePhotoUrl) { %>
                                                 <div class="live-photo-container" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #fff;">
                                                     <% if (livePhotoType === 'gif') { %>
-                                                        <img class="product-card-image live-image-gif" 
-                                                             src="" 
+                                                        <img class="product-card-image live-image-gif"
+                                                             src=""
                                                              alt="Анімація <%= product.name %>"
                                                              style="width: 100%; height: 100%; object-fit: cover;">
                                                     <% } else if (livePhotoType === 'video') { %>
-                                                        <video class="product-card-image live-image-video" 
+                                                        <video class="product-card-image live-image-video"
                                                                playsinline autoplay muted loop
                                                                style="width: 100%; height: 100%; object-fit: cover;">
                                                             <source src="" type="<%= livePhotoUrl.endsWith('.mp4') ? 'video/mp4' : 'video/webm' %>">
@@ -358,9 +339,9 @@
                                         </a>
                                     </div>
                                     <div class="product-info">
-                                        <button 
-                                            class="wishlist-btn <%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 'in-wishlist' : '' %>" 
-                                            data-product-id="<%= product._id %>" 
+                                        <button
+                                            class="wishlist-btn <%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 'in-wishlist' : '' %>"
+                                            data-product-id="<%= product._id %>"
                                             aria-label="Додати в список бажань"
                                             <% if (!locals.currentUser) { %>
                                                 data-redirect-to-login="true"
@@ -369,11 +350,11 @@
                                             <i class="fa<%= (locals.wishlistIds && locals.wishlistIds.has(product._id.toString())) ? 's' : 'r' %> fa-heart"></i>
                                         </button>
 
-                                        <a href="/product/<%= product._id %>"><h3><%= product.name %></h3></a>
+                                        <a href="<%= productUrl %>"><h3 title="<%= product.name %>"><%= product.name %></h3></a>
                                         <p class="price">
                                             <%= locals.formatPrice(product.price, locals.selectedCurrency, locals.exchangeRates, locals.currencySymbols) %>
                                             <% if (!product.isPriceNegotiable && product.maxPrice && product.maxPrice > product.price) { %>
-                                                - <%= locals.formatPrice(product.maxPrice, locals.selectedCurrency, locals.exchangeRates, locals.currencySymbols) %>
+– <%= locals.formatPrice(product.maxPrice, locals.selectedCurrency, locals.exchangeRates, locals.currencySymbols) %>
                                             <% } %>
                                         </p>
                                         <button class="btn btn-tertiary add-to-cart-button" data-product-id="<%= product._id %>" aria-label="Додати <%= product.name %> в кошик">
@@ -397,19 +378,34 @@
                     </div>
 
                     <nav class="pagination" aria-label="Навігація по сторінках каталогу" id="pagination-container">
-                        <ul></ul>
+                        <ul>
+                            <% if (totalPages > 1) { %>
+                                <% const pageLink = (p) => p > 1 ? `${categoryPath}?page=${p}` : categoryPath; %>
+                                <% for (let p = 1; p <= totalPages; p++) { %>
+                                    <li class="<%= p === currentPage ? 'active' : '' %>">
+                                        <a href="<%= pageLink(p) %>" data-page="<%= p %>" <%= p === currentPage ? 'aria-current="page"' : '' %>><%= p %></a>
+                                    </li>
+                                <% } %>
+                            <% } %>
+                        </ul>
                     </nav>
 
                 </div>
             </div>
+
+            <% if (locals.seoText && !hasFilterParams) { %>
+                <section class="catalog-seo-text" aria-label="Про категорію">
+                    <%- seoText %>
+                </section>
+            <% } %>
         </div>
     </main>
 
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" integrity="sha512-A7AYk1fGKX6S2SsHywmPkrnzTZHrgiVT7GcQkLGDe2ev0aWb8zejytzS8wjo7PGEXKqJOrjQ4oORtnimIRZBtw==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
-    <script src="/js/catalog.js" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
+    <script src="/js/catalog.js?v=<%= appVersion %>" defer></script>
     <script defer>
       document.addEventListener('DOMContentLoaded', function() {
           if (typeof AOS !== 'undefined') {

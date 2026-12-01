@@ -1,3 +1,17 @@
+<%
+    const _headerCategories = (typeof categories !== 'undefined' && categories.length > 0) ? categories : [
+        { name: 'Вишиті картини', slug: 'vyshyti-kartyny' },
+        { name: 'Авторський одяг', slug: 'avtorskyi-odiah' },
+        { name: 'Шопери та сумки', slug: 'shopery-ta-sumky' },
+        { name: 'Вишиті прикраси', slug: 'vyshyti-prykrasy' },
+        { name: 'Текстиль для дому', slug: 'tekstyl-dlia-domu' },
+        { name: 'Закладки для книг', slug: 'zakladky-dlia-knyh' }
+    ];
+    const _customProdId = typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150';
+    const _curCode = typeof selectedCurrency !== 'undefined' ? selectedCurrency : 'UAH';
+    const _curSym = (typeof currencySymbols !== 'undefined' && currencySymbols[_curCode]) ? currencySymbols[_curCode] : '₴';
+%>
+
 <nav class="side-menu" id="side-menu-panel" aria-hidden="true">
     <div class="side-menu-header">
         <a href="/" class="side-menu-logo">Вузлик до вузлика</a>
@@ -16,16 +30,10 @@
                 <span>Каталог</span>
             </a>
             <ul class="submenu">
-                <% (typeof categories !== 'undefined' && categories.length > 0 ? categories : [
-                    { name: 'Вишиті картини', slug: 'vyshyti-kartyny' },
-                    { name: 'Авторський одяг', slug: 'avtorskyi-odiah' },
-                    { name: 'Шопери та сумки', slug: 'shopery-ta-sumky' },
-                    { name: 'Вишиті прикраси', slug: 'vyshyti-prykrasy' },
-                    { name: 'Текстиль для дому', slug: 'tekstyl-dlia-domu' },
-                    { name: 'Закладки для книг', slug: 'zakladky-dlia-knyh' }
-                ]).forEach(category => { %>
-                    <li><a href="/catalog?category=<%= category.slug %>"><%= category.name %></a></li>
+                <% _headerCategories.forEach(category => { %>
+                    <li><a href="/catalog/<%= category.slug %>"><%= category.name %></a></li>
                 <% }) %>
+                <li><a href="/product/<%= _customProdId %>">✦ Своя вишивка</a></li>
             </ul>
         </li>
         <li>
@@ -52,7 +60,26 @@
                 <span>Контакти</span>
             </a>
         </li>
+        <li>
+            <a href="/wishlist">
+                <i class="fa-regular fa-heart"></i>
+                <span>Список бажань</span>
+            </a>
+        </li>
     </ul>
+
+    <div class="side-menu-contacts">
+        <a href="tel:+380632840321" class="side-menu-phone">
+            <i class="fa-solid fa-phone"></i>
+            <span>+380 63 284 03 21</span>
+        </a>
+        <div class="side-menu-socials">
+            <a href="https://www.instagram.com/valentyna_embroidery/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.facebook.com/valentina.yurchenko" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.pinterest.com/valentyna_embroidery/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><i class="fab fa-pinterest"></i></a>
+        </div>
+    </div>
+
     <div class="side-menu-footer">
         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
             <a href="/profile" class="btn btn-secondary">Мій профіль</a>
@@ -64,31 +91,28 @@
 
 <div class="site-overlay" id="site-overlay"></div>
 
-<header class="site-header">
+<header class="site-header" id="site-header">
     <div class="container">
         <div class="logo">
             <a href="/">
-                <img src="/images/logo.png" alt="Логотип Vuzlyk" class="logo-img" width="50" height="50">
+                <img src="/images/logo-96.webp" alt="Логотип Вузлик до вузлика" class="logo-img" width="50" height="50">
                 <span class="logo-text">Вузлик до вузлика</span>
             </a>
         </div>
 
-        <nav class="main-nav" id="main-nav-menu">
+        <nav class="main-nav" id="main-nav-menu" aria-label="Головна навігація">
             <ul>
                 <li><a href="/">Головна</a></li>
                 <li class="has-dropdown">
-                    <a href="/catalog">Каталог <i class="fa-solid fa-chevron-down" style="font-size: 0.75em; margin-left: 5px;"></i></a>
+                    <a href="/catalog">Каталог <i class="fa-solid fa-chevron-down"></i></a>
                     <div class="dropdown-menu">
-                        <% (typeof categories !== 'undefined' && categories.length > 0 ? categories : [
-                            { name: 'Вишиті картини', slug: 'vyshyti-kartyny' },
-                            { name: 'Авторський одяг', slug: 'avtorskyi-odiah' },
-                            { name: 'Шопери та сумки', slug: 'shopery-ta-sumky' },
-                            { name: 'Вишиті прикраси', slug: 'vyshyti-prykrasy' },
-                            { name: 'Текстиль для дому', slug: 'tekstyl-dlia-domu' },
-                            { name: 'Закладки для книг', slug: 'zakladky-dlia-knyh' }
-                        ]).forEach(category => { %>
-                            <a href="/catalog?category=<%= category.slug %>"><%= category.name %></a>
+                        <% _headerCategories.forEach(category => { %>
+                            <a href="/catalog/<%= category.slug %>"><%= category.name %></a>
                         <% }) %>
+                        <a href="/product/<%= _customProdId %>" class="dropdown-custom-link">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Своя вишивка за ескізом</span>
+                        </a>
                         <a href="/catalog" class="dropdown-all-link"><b>Усі товари</b></a>
                     </div>
                 </li>
@@ -100,30 +124,31 @@
 
         <div class="header-actions">
             <div class="currency-switcher">
-                <a href="?currency=<%= typeof nextCurrency !== 'undefined' ? nextCurrency : 'USD' %>" aria-label="Змінити валюту">
-                    <%= typeof currencySymbols !== 'undefined' && typeof selectedCurrency !== 'undefined' ? currencySymbols[selectedCurrency] : '₴' %>
+                <a href="?currency=<%= typeof nextCurrency !== 'undefined' ? nextCurrency : 'USD' %>" aria-label="Змінити валюту" title="Змінити валюту">
+                    <span><%= _curSym %></span>
+                    <span class="currency-code"><%= _curCode %></span>
                 </a>
             </div>
 
-            <button class="header-action-icon search-toggle" aria-label="Пошук">
+            <button class="header-action-icon search-toggle" aria-label="Пошук" title="Пошук">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
 
-            <a href="/wishlist" class="header-action-icon" aria-label="Список бажань">
+            <a href="/wishlist" class="header-action-icon header-wishlist" aria-label="Список бажань" title="Список бажань">
                 <i class="fa-regular fa-heart"></i>
             </a>
 
             <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-                <a href="/profile" class="header-action-icon desktop-only" aria-label="Профіль">
+                <a href="/profile" class="header-action-icon desktop-only" aria-label="Профіль" title="Мій профіль">
                     <i class="fa-regular fa-user"></i>
                 </a>
             <% } else { %>
-                <a href="/login" class="header-action-icon desktop-only" aria-label="Увійти">
+                <a href="/login" class="header-action-icon desktop-only" aria-label="Увійти" title="Увійти">
                     <i class="fa-regular fa-user"></i>
                 </a>
             <% } %>
 
-            <a href="/cart" class="header-action-icon header-cart" aria-label="Кошик">
+            <a href="/cart" class="header-action-icon header-cart" aria-label="Кошик" title="Кошик">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count"><%= typeof cartItemCount !== 'undefined' ? cartItemCount : 0 %></span>
             </a>
@@ -147,3 +172,54 @@
         <div class="search-results-container" id="search-results-container"></div>
     </div>
 </div>
+<!-- Виїзна шторка кошика (Slide-out Cart Drawer) -->
+<aside class="cart-drawer" id="cart-drawer" aria-hidden="true" aria-label="Кошик покупок">
+    <div class="cart-drawer-header">
+        <div class="cart-drawer-title">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>Ваш кошик</span>
+            <span class="cart-drawer-badge" id="cart-drawer-count"><%= typeof cartItemCount !== 'undefined' ? cartItemCount : 0 %></span>
+        </div>
+        <button type="button" class="close-drawer-btn" id="close-cart-drawer" aria-label="Закрити кошик">&times;</button>
+    </div>
+
+    <div class="cart-drawer-body" id="cart-drawer-body">
+        <div class="cart-drawer-loading">Завантаження кошика...</div>
+    </div>
+
+    <div class="cart-drawer-footer" id="cart-drawer-footer" style="display: none;">
+        <div class="cart-drawer-subtotal">
+            <span>Разом:</span>
+            <strong id="cart-drawer-total">0.00 ₴</strong>
+        </div>
+        <p class="cart-drawer-note"><i class="fa-solid fa-gift"></i> Естетичне пакування та листівка вже у вартості</p>
+        <div class="cart-drawer-actions">
+            <a href="/checkout" class="btn btn-primary">Оформити замовлення <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/cart" class="btn btn-secondary btn-sm">Відкрити повний кошик</a>
+        </div>
+    </div>
+</aside>
+
+<!-- Контейнер для Toast-сповіщень -->
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const header = document.getElementById('site-header');
+    if (header) {
+        const onScroll = () => {
+            header.classList.toggle('is-scrolled', window.scrollY > 36);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('#main-nav-menu > ul > li > a').forEach(link => {
+        const href = link.getAttribute('href');
+        if ((href === '/' && currentPath === '/') || (href !== '/' && currentPath.startsWith(href))) {
+            link.classList.add('active');
+        }
+    });
+});
+</script>

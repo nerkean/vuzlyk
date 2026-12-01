@@ -1,37 +1,58 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Оформлення Замовлення - Вузлик до вузлика</title>
-    <meta name="description" content="Оформлення замовлення вишивки ручної роботи в майстерні Вузлик до вузлика.">
-    <meta name="robots" content="noindex">
+    <%- include('partials/head', { head: {
+        title: "Оформлення Замовлення — Вузлик до вузлика",
+        description: "Оформлення замовлення вишивки ручної роботи в майстерні Вузлик до вузлика.",
+        robots: "noindex",
+        styles: ['/css/checkout-page.css']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/checkout-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <%- include('partials/header', { cartItemCount: typeof cartItemCount !== 'undefined' ? cartItemCount : 0 }) %>
 
     <main class="checkout-page-main">
         <div class="container">
+            <!-- Індикатор прогресу -->
+            <div class="checkout-progress" aria-label="Етапи оформлення">
+                <a href="/cart" class="progress-step is-done">
+                    <span class="progress-dot"><i class="fa-solid fa-check"></i></span>
+                    <span>Кошик</span>
+                </a>
+                <span class="progress-line is-done"></span>
+                <div class="progress-step is-current">
+                    <span class="progress-dot">2</span>
+                    <span>Оформлення</span>
+                </div>
+                <span class="progress-line"></span>
+                <div class="progress-step">
+                    <span class="progress-dot">3</span>
+                    <span>Підтвердження</span>
+                </div>
+            </div>
+
             <div class="checkout-header text-center">
                 <span class="section-eyebrow">Останній крок</span>
                 <h1 class="page-title">Оформлення замовлення</h1>
-                <p class="checkout-intro">Заповніть форму нижче - і ми зв'яжемося з вами найближчим часом для підтвердження деталей та термінів виконання</p>
+                <p class="checkout-intro">Заповніть форму нижче — ми зв'яжемося з вами найближчим часом для підтвердження деталей та термінів виконання</p>
             </div>
 
+            <% if (typeof query !== 'undefined' && query && query.error) { %>
+                <div class="checkout-error-banner" role="alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span><%= query.error %></span>
+                </div>
+            <% } %>
+
+            <% if (!cartItems || cartItems.length === 0) { %>
+                <div class="checkout-empty-box">
+                    <div class="checkout-empty-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                    <h2>Ваш кошик зараз порожній</h2>
+                    <p>Додайте вишивку з колекції або створіть власне замовлення, щоб перейти до оформлення.</p>
+                    <a href="/catalog" class="btn btn-primary btn-lg">Перейти до каталогу <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            <% } else { %>
             <form id="checkout-form" action="/order/place" method="POST">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div class="checkout-layout">
@@ -62,6 +83,29 @@
                                 <% if (currentUser) { %>
                                     <small class="form-text">Email підтягнуто з вашого профілю для збереження історії замовлень.</small>
                                 <% } %>
+                            </div>
+
+                            <!-- Зручний канал зв'язку -->
+                            <div class="form-group contact-pref-group">
+                                <label>Як зручніше з вами зв'язатися?</label>
+                                <div class="contact-pref-pills">
+                                    <label class="pref-pill">
+                                        <input type="radio" name="preferred_contact" value="Telegram" checked>
+                                        <span><i class="fab fa-telegram-plane"></i> Telegram</span>
+                                    </label>
+                                    <label class="pref-pill">
+                                        <input type="radio" name="preferred_contact" value="Viber">
+                                        <span><i class="fab fa-viber"></i> Viber</span>
+                                    </label>
+                                    <label class="pref-pill">
+                                        <input type="radio" name="preferred_contact" value="Телефонний дзвінок">
+                                        <span><i class="fa-solid fa-phone"></i> Дзвінок</span>
+                                    </label>
+                                    <label class="pref-pill">
+                                        <input type="radio" name="preferred_contact" value="Instagram">
+                                        <span><i class="fab fa-instagram"></i> Instagram</span>
+                                    </label>
+                                </div>
                             </div>
                         </section>
 
@@ -102,7 +146,6 @@
                                 </label>
                             </div>
 
-                            <!-- Поля адреси та відділення (динамічно перемикаються) -->
                             <div id="shipping-address-fields-container" class="shipping-address-fields">
                                 <div class="form-group" id="city-group">
                                     <label for="shipping_city">Населений пункт / Місто <span class="required">*</span></label>
@@ -123,14 +166,14 @@
 
                             <div id="pickup-note-container" class="pickup-note" style="display: none;">
                                 <i class="fa-solid fa-location-dot"></i>
-                                <p>Ми зателефонуємо вам після отримання запиту, щоб домовитися про зручний час та місце зустрічі у м. Бровари.</p>
+                                <p>Ми зв'яжемося з вами після отримання запиту, щоб домовитися про зручний час та місце зустрічі у м. Бровари.</p>
                             </div>
                         </section>
 
                         <!-- КРОК 3 (ЯКЩО Є "СВОЯ ВИШИВКА") -->
                         <%
-                            const customProductId = process.env.CUSTOM_PRODUCT_ID;
-                            const customItemInCart = cartItems.find(item => item.productId === customProductId);
+                            const customProductIdVal = typeof customProductId !== 'undefined' ? customProductId : process.env.CUSTOM_PRODUCT_ID;
+                            const customItemInCart = cartItems.find(item => item.productId === customProductIdVal);
                         %>
                         <% if (customItemInCart) { %>
                         <section class="checkout-section custom-embroidery-checkout-options">
@@ -139,7 +182,7 @@
                                 <h2>Деталі для «Своя вишивка»</h2>
                             </div>
                             <p class="custom-instructions">
-                                Опишіть вашу ідею (бажаний сюжет, кольори, розмір або напис). Якщо у вас є фото-приклад чи ескіз, ви зможете надіслати його нам у Telegram/Viber після нашого дзвінка.
+                                Опишіть вашу ідею (бажаний сюжет, кольори, розмір або напис). Якщо у вас є фото-приклад чи ескіз, ви зможете надіслати його нам у месенджер після нашого повідомлення.
                             </p>
                             <div class="form-group">
                                 <label for="customDescriptionCheckout">Опис вашого задуму:</label>
@@ -148,15 +191,32 @@
                         </section>
                         <% } %>
 
-                        <!-- КРОК КОМЕНТАРЯ -->
+                        <!-- КРОК ПОДАРУНКУ ТА КОМЕНТАРЯ -->
                         <section class="checkout-section">
                             <div class="step-heading">
                                 <span class="step-number"><%= customItemInCart ? '4' : '3' %></span>
-                                <h2>Коментар до замовлення</h2>
+                                <h2>Подарункова листівка та коментар</h2>
                             </div>
-                            <div class="form-group">
-                                <label for="order-comments">Ваші побажання (необов'язково)</label>
-                                <textarea id="order-comments" name="comments" rows="3" placeholder="Побажання щодо подарункового пакування, термінів або зручного способу зв'язку (Telegram / Viber)..."></textarea>
+
+                            <!-- Опція подарункової листівки -->
+                            <div class="gift-card-toggle-box">
+                                <div class="save-data-section" style="margin-top: 0;">
+                                    <input type="checkbox" id="isGiftOrder">
+                                    <label for="isGiftOrder">
+                                        <span><strong>Це подарунок</strong> — підпишіть, будь ласка, листівку від мого імені (безкоштовно)</span>
+                                    </label>
+                                </div>
+                                <div class="gift-card-message-wrap" id="giftCardMessageWrap" style="display: none;">
+                                    <div class="form-group" style="margin-top: 14px;">
+                                        <label for="giftCardText">Текст побажання на листівці:</label>
+                                        <textarea id="giftCardText" rows="2" placeholder="Наприклад: З днем народження! Нехай цей оберіг дарує тепло..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 18px;">
+                                <label for="order-comments">Додаткові побажання (необов'язково)</label>
+                                <textarea id="order-comments" name="comments" rows="3" placeholder="Побажання щодо кольорів ниток, термінів або деталей доставки..."></textarea>
                             </div>
 
                             <% if (currentUser) { %>
@@ -168,38 +228,41 @@
                                 </div>
                             <% } %>
                         </section>
-                    </div> 
+                    </div>
 
                     <!-- ПРАВА КОЛОНКА: ПІДСУМОК ЗАМОВЛЕННЯ -->
                     <div class="checkout-summary">
                         <aside class="checkout-sidebar">
                             <div class="order-summary">
-                                <h2>Ваше замовлення</h2>
+                                <div class="order-summary-head">
+                                    <h2>Ваше замовлення</h2>
+                                    <a href="/cart" class="edit-cart-link">Змінити</a>
+                                </div>
                                 <div class="summary-items">
-                                    <% if (cartItems && cartItems.length > 0) { %>
-                                        <% cartItems.forEach(item => { %>
-                                            <div class="summary-item">
-                                                <div class="summary-item-left">
-                                                    <% if (item.image) { %>
-                                                        <img src="<%= item.image %>" alt="<%= item.name %>" class="summary-item-thumb" onerror="this.style.display='none'">
-                                                    <% } %>
-                                                    <div class="summary-item-info">
-                                                        <span class="summary-item-name"><%= item.name %></span>
-                                                        <span class="summary-item-qty">Кількість: <%= item.quantity %> шт.</span>
-                                                    </div>
+                                    <% cartItems.forEach(item => { %>
+                                        <div class="summary-item">
+                                            <div class="summary-item-left">
+                                                <% if (item.image) { %>
+                                                    <img src="<%= item.image %>" alt="<%= item.name %>" class="summary-item-thumb" onerror="this.style.display='none'">
+                                                <% } %>
+                                                <div class="summary-item-info">
+                                                    <span class="summary-item-name"><%= item.name %></span>
+                                                    <span class="summary-item-qty">Кількість: <%= item.quantity %> шт.</span>
                                                 </div>
-                                                <span class="summary-item-price"><%= formatPrice(item.lineTotal, selectedCurrency, exchangeRates, currencySymbols) %></span>
                                             </div>
-                                        <% }); %>
-                                    <% } else { %>
-                                        <p>Ваш кошик порожній.</p>
-                                    <% } %>
+                                            <span class="summary-item-price"><%= formatPrice(item.lineTotal, selectedCurrency, exchangeRates, currencySymbols) %></span>
+                                        </div>
+                                    <% }); %>
                                 </div>
 
                                 <div class="summary-totals-box">
                                     <div class="summary-row">
                                         <span>Проміжний підсумок:</span>
                                         <span class="subtotal-amount"><%= formatPrice(subtotal, selectedCurrency, exchangeRates, currencySymbols) %></span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span>Подарункове пакування:</span>
+                                        <span style="color: var(--color-success);">Безкоштовно</span>
                                     </div>
                                     <div class="summary-row shipping-note">
                                         <span>Доставка:</span>
@@ -219,7 +282,7 @@
                             </div>
 
                             <div class="place-order-action">
-                                <button type="submit" class="btn btn-primary btn-lg place-order-btn">
+                                <button type="submit" class="btn btn-primary btn-lg place-order-btn" id="placeOrderSubmitBtn">
                                     Підтвердити замовлення <i class="fa-solid fa-check"></i>
                                 </button>
                             </div>
@@ -232,16 +295,55 @@
                                 </div>
                             </div>
                         </aside>
-                    </div> 
+                    </div>
 
-                </div> 
+                </div>
             </form>
-        </div> 
+            <% } %>
+        </div>
     </main>
 
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="/js/checkout.js" defer></script>
+    <script src="/js/checkout.js?v=<%= appVersion %>" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const isGiftCheckbox = document.getElementById('isGiftOrder');
+        const giftWrap = document.getElementById('giftCardMessageWrap');
+        const giftText = document.getElementById('giftCardText');
+        const form = document.getElementById('checkout-form');
+        const commentsField = document.getElementById('order-comments');
+        const submitBtn = document.getElementById('placeOrderSubmitBtn');
+
+        if (isGiftCheckbox && giftWrap) {
+            isGiftCheckbox.addEventListener('change', () => {
+                giftWrap.style.display = isGiftCheckbox.checked ? 'block' : 'none';
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', () => {
+                const extraNotes = [];
+                const preferred = form.querySelector('input[name="preferred_contact"]:checked');
+                if (preferred) {
+                    extraNotes.push(`Зручний зв'язок: ${preferred.value}`);
+                }
+                if (isGiftCheckbox && isGiftCheckbox.checked) {
+                    const cardMsg = giftText ? giftText.value.trim() : '';
+                    extraNotes.push(cardMsg ? `Подарункова листівка: "${cardMsg}"` : 'Подарункове оформлення з листівкою');
+                }
+                if (commentsField && extraNotes.length > 0) {
+                    const userComment = commentsField.value.trim();
+                    commentsField.value = [extraNotes.join(' | '), userComment].filter(Boolean).join('\n');
+                }
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+    });
+    </script>
 </body>
 </html>

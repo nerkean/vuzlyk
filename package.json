@@ -9,11 +9,12 @@
     "start": "node app.js",
     "dev": "npm-run-all --parallel watch:server watch:js",
     "watch:server": "nodemon app.js",
-    "watch:js": "esbuild public/js/main.js --bundle --outfile=public/dist/main.bundle.js --loader:.woff2=file --watch",
-    "build:js": "esbuild public/js/main.js --bundle --minify --outfile=public/dist/main.bundle.js --loader:.woff2=file",
-    "build:css": "cleancss -o public/dist/main.bundle.css public/css/common.css public/css/homepage.css",
+    "watch:js": "esbuild public/js/main.js public/js/home-slider.js --bundle --outdir=public/dist --entry-names=[name].bundle --loader:.woff2=file --watch",
+    "build:js": "esbuild public/js/main.js public/js/home-slider.js --bundle --minify --outdir=public/dist --entry-names=[name].bundle --loader:.woff2=file",
+    "build:css": "node scripts/build-css.js",
     "build": "npm run build:js && npm run build:css",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:icons": "node scripts/build-icons.js"
   },
   "keywords": [
     "embroidery",
@@ -45,6 +46,7 @@
     "@google/generative-ai": "^0.24.1",
     "axios": "^1.8.4",
     "bcrypt": "^5.1.1",
+    "clean-css": "^5.3.3",
     "clean-css-cli": "^5.6.3",
     "cloudinary": "^2.6.0",
     "compression": "^1.8.0",

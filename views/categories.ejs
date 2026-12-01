@@ -1,29 +1,18 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Наші категорії | Вузлик до вузлика</title>
-    <% if (typeof metaDescription !== 'undefined') { %>
-    <meta name="description" content="<%= metaDescription %>">
-    <% } %>
-    
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
+    <%- include('partials/head', { head: {
+        title: "Наші категорії вишивки ручної роботи — Вузлик до вузлика",
+        description: (typeof metaDescription !== 'undefined' ? metaDescription : 'Оберіть розділ каталогу, щоб знайти ідеальну вишивку чи аксесуар ручної роботи від майстерні Вузлик до вузлика.'),
+        canonical: `${(typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com')}/catalog`,
+        styles: ['/css/categories.css'],
+        aos: true,
+        preconnect: ['https://res.cloudinary.com']
+    } }) %>
 
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/categories.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
 </head>
 <body class="categories-page-body">
+    <% const _catCustomId = typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150'; %>
     <%- include('partials/header') %>
 
     <main class="categories-main">
@@ -33,14 +22,20 @@
         </div>
 
         <div class="container cat-container">
-            <header class="cat-header" data-aos="fade-down">
+            <nav class="cat-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <span aria-current="page">Каталог</span>
+            </nav>
+
+            <header class="cat-header">
                 <span class="section-eyebrow">Колекції ручної роботи</span>
                 <h1 class="section-title">Наші категорії</h1>
                 <p class="cat-subtitle">Оберіть розділ каталогу, щоб знайти ідеальну вишивку чи аксесуар ручної роботи для себе або на подарунок</p>
             </header>
 
             <section class="categories-section">
-                <% 
+                <%
                     const displayCategories = (typeof categories !== 'undefined' && categories.length > 0) ? categories : [
                         { name: 'Вишиті картини', slug: 'vyshyti-kartyny', image: '/images/placeholder.svg' },
                         { name: 'Авторський одяг', slug: 'avtorskyi-odiah', image: '/images/placeholder.svg' },
@@ -55,7 +50,7 @@
                 %>
                 <div class="categories-grid <%= gridModifier %>">
                     <% displayCategories.forEach((category, index) => { %>
-                        <a href="/catalog?category=<%= category.slug %>" class="category-item glass-panel" data-aos="fade-up" data-aos-delay="<%= (index % 3) * 80 %>">
+                        <a href="/catalog/<%= category.slug %>" class="category-item glass-panel" <%- (index >= 3) ? 'data-aos="fade-up" data-aos-delay="' + ((index % 3) * 80) + '"' : '' %>>
                             <div class="category-image-wrap">
                                 <%
                                     let catImgSrc = '/images/placeholder.svg';
@@ -65,12 +60,11 @@
                                         catImgSrc = category.image.url;
                                     }
                                 %>
-                                <img src="<%= catImgSrc %>" 
-                                     alt="<%= category.name %>" 
-                                     loading="<%= index < 3 ? 'eager' : 'lazy' %>" 
+                                <img src="<%= cldImg(catImgSrc, 700) %>"
+                                     alt="<%= category.name %>"
+                                     loading="<%= index < 3 ? 'eager' : 'lazy' %>"
                                      fetchpriority="<%= index === 0 ? 'high' : 'auto' %>"
                                      onerror="this.onerror=null; this.src='/images/placeholder.svg';">
-
                                 <div class="image-overlay-gradient"></div>
                             </div>
                             <div class="category-item-content">
@@ -84,16 +78,28 @@
                     <% }) %>
                 </div>
 
-                <div class="text-center" style="margin-top: 55px;" data-aos="fade-up">
-                    <a href="/catalog?category=all" class="btn btn-primary btn-lg">Переглянути всі вироби разом <i class="fa-solid fa-arrow-right"></i></a>
+                <div class="cat-all-cta text-center" data-aos="fade-up">
+                    <a href="/catalog/all" class="btn btn-secondary btn-lg">Переглянути всі вироби разом <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Контрастний банер індивідуальної вишивки -->
+                <div class="cat-custom-banner" data-aos="fade-up" data-aos-delay="100">
+                    <div class="cat-custom-banner-text">
+                        <span class="cat-custom-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> Персональне ательє</span>
+                        <h2>Маєте власну ідею або особливий ескіз?</h2>
+                        <p>Вишиємо сімейну реліквію, улюблений пейзаж чи подарунок з іменами та датами спеціально для вас — у потрібних кольорах і розмірах.</p>
+                    </div>
+                    <div class="cat-custom-banner-actions">
+                        <a href="/product/<%= _catCustomId %>" class="btn btn-primary btn-lg">Замовити свою вишивку <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
                 </div>
             </section>
         </div>
     </main>
 
     <%- include('partials/footer') %>
-    
-    <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script>
+
+    <script src="/vendor/aos/aos.js" defer></script>
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

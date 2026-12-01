@@ -1,35 +1,40 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Запит відправлено - Вузлик до вузлика</title>
-    <meta name="description" content="Ваш запит на замовлення в майстерні Вузлик до вузлика успішно відправлено. Ми зв'яжемося з вами найближчим часом.">
-    <meta name="robots" content="noindex">
+    <%- include('partials/head', { head: {
+        title: "Запит відправлено — Вузлик до вузлика",
+        description: "Ваш запит на замовлення в майстерні Вузлик до вузлика успішно відправлено. Ми зв'яжемося з вами найближчим часом.",
+        robots: "noindex",
+        styles: ['/css/confirmation-page.css']
+    } }) %>
 
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/confirmation-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <%- include('partials/header') %>
 
     <main class="confirmation-page">
+        <div class="confirmation-progress" aria-label="Етапи замовлення">
+            <div class="conf-step is-done">
+                <span class="conf-dot"><i class="fa-solid fa-check"></i></span>
+                <span>Кошик</span>
+            </div>
+            <span class="conf-line is-done"></span>
+            <div class="conf-step is-done">
+                <span class="conf-dot"><i class="fa-solid fa-check"></i></span>
+                <span>Оформлення</span>
+            </div>
+            <span class="conf-line is-done"></span>
+            <div class="conf-step is-done">
+                <span class="conf-dot"><i class="fa-solid fa-check"></i></span>
+                <span>Підтвердження</span>
+            </div>
+        </div>
+
         <div class="confirmation-card">
             <span class="section-eyebrow">Замовлення прийнято</span>
-            
+
             <div class="confirmation-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" height="1em">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" height="1em" aria-hidden="true">
                     <path d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-111 111-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L369 209z"/>
                 </svg>
             </div>
@@ -38,18 +43,44 @@
 
             <% if (typeof orderId !== 'undefined' && orderId) { %>
                 <div class="order-number-badge">
-                    Номер вашого запиту: <strong>#<%= orderId %></strong>
+                    <span>Номер вашого запиту: <strong id="orderIdValue">#<%= orderId %></strong></span>
+                    <button type="button" class="copy-order-btn" id="copyOrderBtn" data-order-id="#<%= orderId %>" title="Скопіювати номер" aria-label="Скопіювати номер замовлення">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
                 </div>
             <% } %>
 
             <p>
-                Ваш запит на замовлення успішно відправлено<% if (typeof customerEmail !== 'undefined' && customerEmail) { %> (копію надіслано на <strong><%= customerEmail %></strong>)<% } %>. 
-                Ми зв'яжемося з вами найближчим часом для уточнення всіх деталей, підтвердження наявності та узгодження зручного способу оплати і доставки.
+                Ваш запит на замовлення успішно відправлено<% if (typeof customerEmail !== 'undefined' && customerEmail) { %> — копію надіслано на <strong><%= customerEmail %></strong><% } %>.
+                Ми зв'яжемося з вами найближчим робочим часом для підтвердження деталей.
             </p>
 
+            <div class="confirmation-next-steps">
+                <div class="next-step-item">
+                    <span class="next-step-icon"><i class="fa-regular fa-comments"></i></span>
+                    <strong>1. Узгодження</strong>
+                    <span>Уточнимо кольори, розмір і надішлемо реквізити ФОП</span>
+                </div>
+                <div class="next-step-item">
+                    <span class="next-step-icon"><i class="fa-solid fa-hand-sparkles"></i></span>
+                    <strong>2. Створення</strong>
+                    <span>Вишиємо виріб вручну за 3–5 робочих днів</span>
+                </div>
+                <div class="next-step-item">
+                    <span class="next-step-icon"><i class="fa-solid fa-gift"></i></span>
+                    <strong>3. Доставка</strong>
+                    <span>Естетично запакуємо з листівкою та відправимо вам</span>
+                </div>
+            </div>
+
             <div class="confirmation-actions">
-                <a href="/catalog" class="btn btn-primary btn-lg">Повернутися до каталогу <i class="fa-solid fa-arrow-right"></i></a>
-                <a href="/" class="btn btn-secondary btn-lg">На головну</a>
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <a href="/profile" class="btn btn-primary btn-lg">Мої замовлення <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="/catalog" class="btn btn-secondary btn-lg">До каталогу</a>
+                <% } else { %>
+                    <a href="/catalog" class="btn btn-primary btn-lg">Повернутися до каталогу <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="/" class="btn btn-secondary btn-lg">На головну</a>
+                <% } %>
             </div>
         </div>
     </main>
@@ -57,5 +88,32 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const copyBtn = document.getElementById('copyOrderBtn');
+        if (copyBtn && navigator.clipboard) {
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(copyBtn.dataset.orderId);
+                    const icon = copyBtn.querySelector('i');
+                    copyBtn.classList.add('is-copied');
+                    if (icon) icon.className = 'fa-solid fa-check';
+                    setTimeout(() => {
+                        copyBtn.classList.remove('is-copied');
+                        if (icon) icon.className = 'fa-regular fa-copy';
+                    }, 1800);
+                } catch (e) {}
+            });
+        }
+    });
+    </script>
+    <%# Конверсія для Google Analytics: відправлена заявка на замовлення (gtag визначається в partials/head.ejs лише на проді) %>
+    <% if (orderId) { %>
+    <script>
+        if (typeof gtag === 'function') {
+            gtag('event', 'generate_lead', { lead_source: 'order', transaction_id: '<%= orderId %>' });
+        }
+    </script>
+    <% } %>
 </body>
 </html>

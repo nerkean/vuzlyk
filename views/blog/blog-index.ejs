@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%
     const optimizeImg = (url, params) => {
@@ -12,55 +10,22 @@
         }
         return url;
     };
+    const _blogCustomId = typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150';
     %>
 
-    <title><%= pageTitle %></title>
-    <meta name="description" content="<%= metaDescription %>">
-    <meta name="robots" content="index, follow">
-    <% if (locals.canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>" /><% } %>
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-    
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <%- include('../partials/head', { head: {
+        title: (pageTitle),
+        description: (metaDescription),
+        robots: "index, follow",
+        canonical: (locals.canonicalUrl || null),
+        styles: ['/css/blog-page.css'],
+        aos: true,
+        preconnect: ['https://res.cloudinary.com']
+    } }) %>
 
     <% if (posts && posts.length > 0 && posts[0].imageUrl) { %>
         <link rel="preload" href="<%= optimizeImg(posts[0].imageUrl, 'w_800,c_limit') %>" as="image" fetchpriority="high">
     <% } %>
-    
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="stylesheet" href="/css/common.css">
-    <link rel="stylesheet" href="/css/blog-page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    
-    <meta property="og:title" content="<%= pageTitle %>">
-    <meta property="og:description" content="<%= metaDescription %>">
-    <meta property="og:image" content="<%= locals.baseUrl || 'https://vuzlyk.com' %>/images/og-image.jpg">
-    <meta property="og:url" content="<%= locals.canonicalUrl %>">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Вузлик до вузлика">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<%= pageTitle %>">
-    <meta name="twitter:description" content="<%= metaDescription %>">
-    <meta name="twitter:image" content="<%= locals.baseUrl || 'https://vuzlyk.com' %>/images/og-image.jpg">
 
     <script type="application/ld+json">
 {
@@ -120,14 +85,20 @@
     ]
     <% } %>
 }
-</script>
+    </script>
 </head>
 <body>
     <%- include('../partials/header', { cartItemCount: typeof cartItemCount !== 'undefined' ? cartItemCount : 0 }) %>
 
     <main class="blog-page-main section-padding">
         <div class="container">
-            <div class="blog-header text-center" data-aos="fade-up">
+            <nav class="blog-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <span aria-current="page">Блог</span>
+            </nav>
+
+            <div class="blog-header text-center">
                 <span class="section-eyebrow">Енциклопедія та натхнення</span>
                 <h1 class="section-title"><%= pageTitle %></h1>
                 <p class="blog-subtitle">Історії українських орнаментів, секрети ручної вишивки, символіка кольорів та поради з догляду за вашими улюбленими речами</p>
@@ -136,23 +107,34 @@
             <% if (posts && posts.length > 0) { %>
                 <div class="blog-posts-list">
                     <% posts.forEach((post, index) => { %>
-                        <article class="blog-post-item <%= post.imageUrl ? 'has-image' : '' %>" data-aos="fade-up" data-aos-delay="<%= (index % 3) * 80 %>">
+                        <%
+                            const isFeatured = index === 0 && (!currentPage || currentPage === 1);
+                            const plainText = (post.content || '').replace(/<[^>]*>/g, ' ').trim();
+                            const words = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
+                            const readMins = words > 40 ? Math.max(1, Math.ceil(words / 180)) : null;
+                        %>
+                        <article class="blog-post-item <%= post.imageUrl ? 'has-image' : '' %> <%= isFeatured ? 'is-featured-post' : '' %>" <%- (index >= 1) ? 'data-aos="fade-up" data-aos-delay="' + ((index % 3) * 80) + '"' : '' %>>
                             <% if (post.imageUrl) { %>
-                                <a href="/blog/<%= post.slug %>" class="post-item-image-link compact-thumbnail">
-                                    <img src="<%= optimizeImg(post.imageUrl, 'w_800,c_limit') %>" 
-                                         alt="Зображення для статті <%= post.title %>" 
-                                         class="post-item-image compact-thumbnail" 
+                                <a href="/blog/<%= post.slug %>" class="post-item-image-link compact-thumbnail" data-badge="<%= isFeatured ? 'СВІЖА СТАТТЯ' : 'СТАТТЯ' %>">
+                                    <img src="<%= optimizeImg(post.imageUrl, isFeatured ? 'w_1000,c_limit' : 'w_800,c_limit') %>"
+                                         alt="Зображення для статті <%= post.title %>"
+                                         class="post-item-image compact-thumbnail"
                                          loading="<%= index === 0 ? 'eager' : 'lazy' %>"
                                          fetchpriority="<%= index === 0 ? 'high' : 'auto' %>"
                                          decoding="async">
                                 </a>
                             <% } %>
                             <div class="post-item-content">
-                                <% if (post.publishedAt) { %>
+                                <% if (post.publishedAt || post.authorDisplay || readMins) { %>
                                     <div class="post-item-meta">
-                                        <span class="post-date"><i class="far fa-calendar-alt"></i> <%= new Date(post.publishedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+                                        <% if (post.publishedAt) { %>
+                                            <span class="post-date"><i class="far fa-calendar-alt"></i> <%= new Date(post.publishedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+                                        <% } %>
                                         <% if (post.authorDisplay) { %>
                                             <span class="post-author"><i class="far fa-user"></i> <%= post.authorDisplay %></span>
+                                        <% } %>
+                                        <% if (readMins) { %>
+                                            <span class="post-read-time"><i class="far fa-clock"></i> <%= readMins %> хв читання</span>
                                         <% } %>
                                     </div>
                                 <% } %>
@@ -203,19 +185,31 @@
                         </ul>
                     </nav>
                 <% } %>
-
             <% } else { %>
                 <div class="blog-empty-box text-center">
                     <p>Наразі немає опублікованих статей. Завітайте пізніше!</p>
                 </div>
             <% } %>
+
+            <!-- Бутковий CTA внизу блогу -->
+            <div class="blog-bottom-cta" data-aos="fade-up">
+                <div class="blog-bottom-cta-text">
+                    <span class="blog-cta-pill"><i class="fa-solid fa-hand-sparkles"></i> Майстерня ручної вишивки</span>
+                    <h2>Надихнулися на власну вишивку?</h2>
+                    <p>Оберіть готову роботу в каталозі або замовте унікальний виріб за вашим ескізом — з натурального льону та подарунковим пакуванням.</p>
+                </div>
+                <div class="blog-bottom-cta-actions">
+                    <a href="/catalog" class="btn btn-primary btn-lg">До каталогу <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="/product/<%= _blogCustomId %>" class="btn btn-blog-ghost btn-lg">Своя вишивка</a>
+                </div>
+            </div>
         </div>
     </main>
 
     <%- include('../partials/footer') %>
 
-    <script src="/dist/main.bundle.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
     <script defer>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof AOS !== 'undefined') { AOS.init({ once: true, duration: 650, offset: 50 }); }

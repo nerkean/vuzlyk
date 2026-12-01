@@ -1,58 +1,20 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Про майстерню "Вузлик до вузлика" - Історія, цінності, майстриня Валентина Юрченко</title>
-    <meta name="description" content="Дізнайтеся історію створення майстерні 'Вузлик до вузлика', познайомтеся з майстринею Валентиною Юрченко, нашими цінностями, підходом до ручної вишивки та українськими традиціями.">
+    <%- include('partials/head', { head: {
+        title: "Про майстерню \"Вузлик до вузлика\" - Історія, цінності, майстриня Валентина Юрченко",
+        description: "Дізнайтеся історію створення майстерні 'Вузлик до вузлика', познайомтеся з майстринею Валентиною Юрченко, нашими цінностями, підходом до ручної вишивки та українськими традиціями.",
+        robots: "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1",
+        canonical: "https://vuzlyk.com/about",
+        styles: ['/css/about-page.css'],
+        aos: true,
+        preconnect: ['https://unpkg.com']
+    } }) %>
     <meta name="keywords" content="українська вишивка, ручна робота, вишиті картини, авторський одяг, майстерня, Валентина Юрченко, ексклюзивна вишивка, українські орнаменти, індивідуальне замовлення">
-    <meta property="og:title" content="Про майстерню 'Вузлик до вузлика' - Історія, цінності, майстриня Валентина Юрченко">
-    <meta property="og:description" content="Познайомтеся з історією майстерні, нашими цінностями та майстринею Валентиною Юрченко. Дізнайтеся, чому обирають 'Вузлик до вузлика' для унікальної української вишивки.">
-    <meta property="og:image" content="https://vuzlyk.com/images/og-image.jpg">
-    <meta property="og:url" content="https://vuzlyk.com/about">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Про майстерню 'Вузлик до вузлика' - Історія, цінності, майстриня Валентина Юрченко">
-    <meta name="twitter:description" content="Дізнайтеся більше про історію, цінності та майстриню Валентину Юрченко. Унікальна ручна вишивка з душею.">
-    <meta name="twitter:image" content="https://vuzlyk.com/images/og-image.jpg">
-    <link rel="canonical" href="https://vuzlyk.com/about">
-
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-
-    <% if (locals.isProduction && locals.gaMeasurementId) { %>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-17036727455');
-          gtag('config', '<%= locals.gaMeasurementId %>');
-        </script>
-    <% } %>
-
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/about-page.css?v=<%= appVersion %>">
-    
-    <link rel="preload" href="https://unpkg.com/aos@next/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css"></noscript>
-    
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" /></noscript>
 
     <link rel="alternate" href="https://vuzlyk.com/about" hreflang="uk-UA" />
 
     <meta name="author" content="Валентина Юрченко, Вузлик до вузлика">
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
     <script type="application/ld+json">
 <%
@@ -269,7 +231,7 @@
                             <span class="step-badge">Етап 01</span>
                             <h3>1. Ідея та ескіз</h3>
                             <p>Все починається з вашого бажання або нашого натхнення. Ми обговорюємо ідею, створюємо або адаптуємо ескіз, враховуючи всі ваші побажання щодо орнаменту, кольорів та символіки.</p>
-                            <img src="/images/process_1_1.jpg" alt="Ескіз вишивки 'Чернівці'" loading="lazy">
+                            <img src="/images/process_1_1.webp" alt="Ескіз вишивки 'Чернівці'" loading="lazy">
                         </div>
                         <div class="process-step-content" id="step-content-2">
                             <span class="step-badge">Етап 02</span>
@@ -281,13 +243,13 @@
                             <span class="step-badge">Етап 03</span>
                             <h3>3. Нанесення візерунку</h3>
                             <p>З максимальною точністю переносимо затверджений візерунок на тканину. Це важливий етап, що гарантує акуратність майбутньої вишивки</p>
-                            <img src="/images/owl.png" alt="Візерунок сови на вишивці" loading="lazy">
+                            <img src="/images/owl.webp" alt="Візерунок сови на вишивці" loading="lazy">
                         </div>
                         <div class="process-step-content" id="step-content-4">
                             <span class="step-badge">Етап 04</span>
                             <h3>4. Магія стібків</h3>
                             <p>Найчарівніший етап – народження візерунку. Стібок за стібком, з любов'ю та увагою до кожної деталі, майстриня втілює ескіз у життя, використовуючи традиційні та авторські техніки</p>
-                            <img src="/images/owl2.png" alt="Вишита сова на вишивці" loading="lazy">
+                            <img src="/images/owl2.webp" alt="Вишита сова на вишивці" loading="lazy">
                         </div>
                         <div class="process-step-content" id="step-content-5">
                             <span class="step-badge">Етап 05</span>
@@ -298,7 +260,7 @@
                             <span class="step-badge">Етап 06</span>
                             <h3>6. Готовий витвір - ваш оберіг</h3>
                             <p>Ваша унікальна вишивка готова! Дбайливо запакована у фірмове естетичне пакування, вона вирушає до вас, щоб стати справжнім оберегом, сповненим тепла та української душі</p>
-                            <img src="/images/present.png" alt="Пакування вишивки від 'Вузлик до вузлика'" loading="lazy">
+                            <img src="/images/present-box.webp" alt="Пакування вишивки від 'Вузлик до вузлика'" loading="lazy">
                         </div>
                     </div>
                 </div>
@@ -360,6 +322,13 @@
                         <blockquote class="artisan-quote" data-aos="fade-left" data-aos-delay="200">
                             <p>«Кожен стібок - це ваша вишита історія.»</p>
                         </blockquote>
+                        <div class="about-artisan-signature" aria-label="Підпис Валентини Юрченко">
+    <svg viewBox="0 0 220 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M8 31C14 14 21 7 25 8C29 9 20 26 24 28C28 30 39 17 44 17C48 17 44 26 49 26C54 26 60 15 65 15C69 15 65 26 71 26C77 26 84 16 89 16C93 16 90 25 96 25C102 25 110 13 116 14C121 15 116 26 123 26C131 26 141 18 151 18C159 18 158 25 167 24C178 23 196 19 212 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M36 36C74 33 132 31 196 32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+    </svg>
+    <span>В. Юрченко</span>
+</div>
                     </div>
                 </div>
             </div>
@@ -427,31 +396,36 @@
         </section>
 
         <section class="why-choose-us-section section-padding bg-light">
-            <div class="container medium-container">
+            <div class="container">
                 <div class="text-center" data-aos="fade-up">
                     <span class="section-eyebrow">Переваги майстерні</span>
                 </div>
                 <h2 class="section-title text-center" data-aos="fade-up">Чому обирають «Вузлик до вузлика»?</h2>
                 <ul class="why-choose-us-list">
                     <li data-aos="fade-up">
-                        <i class="fas fa-check-circle"></i> 
-                        <span><strong>Ексклюзивність:</strong> Кожен виріб унікальний, адже створений вручну</span>
+                        <span class="why-icon"><i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+                        <strong>Ексклюзивність</strong>
+                        <span>Кожен виріб унікальний, адже створений вручну</span>
                     </li>
-                    <li data-aos="fade-up" data-aos-delay="50">
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Якість:</strong> Тільки натуральні тканини та перевірені матеріали</span>
+                    <li data-aos="fade-up" data-aos-delay="60">
+                        <span class="why-icon"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+                        <strong>Якість</strong>
+                        <span>Тільки натуральні тканини та перевірені матеріали</span>
                     </li>
-                    <li data-aos="fade-up" data-aos-delay="100">
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Традиції:</strong> Автентичні українські візерунки та техніки</span>
+                    <li data-aos="fade-up" data-aos-delay="120">
+                        <span class="why-icon"><i class="fa-solid fa-scroll" aria-hidden="true"></i></span>
+                        <strong>Традиції</strong>
+                        <span>Автентичні українські візерунки та техніки</span>
                     </li>
-                    <li data-aos="fade-up" data-aos-delay="150">
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Індивідуальний підхід:</strong> Можливість замовити виріб за власним дизайном</span>
+                    <li data-aos="fade-up" data-aos-delay="180">
+                        <span class="why-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+                        <strong>Індивідуальний підхід</strong>
+                        <span>Можливість замовити виріб за власним дизайном</span>
                     </li>
-                    <li data-aos="fade-up" data-aos-delay="200">
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Зроблено в Україні:</strong> Підтримка українського ремесла та культури</span>
+                    <li data-aos="fade-up" data-aos-delay="240">
+                        <span class="why-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></span>
+                        <strong>Зроблено в Україні</strong>
+                        <span>Підтримка українського ремесла та культури</span>
                     </li>
                 </ul>
             </div>
@@ -459,15 +433,15 @@
 
         <section class="location-cta-section section-padding">
             <div class="container">
-                <div class="cta-banner-card text-center" data-aos="fade-up">
-                    <span class="section-eyebrow">Зробіть замовлення</span>
-                    <h2>Готові обрати свою особливу вишивку?</h2>
-                    <p>Перегляньте наш каталог або зв'яжіться з нами, щоб створити унікальний виріб разом!</p>
-                    <div class="cta-buttons">
-                        <a href="/catalog" class="btn btn-primary btn-lg">Переглянути каталог <i class="fa-solid fa-arrow-right"></i></a>
-                        <a href="/contacts" class="btn btn-secondary btn-lg">Зв'язатися з нами</a>
-                    </div>
-                </div>
+                <div class="cta-banner-card cta-banner-dark text-center" data-aos="fade-up">
+    <span class="section-eyebrow eyebrow-on-dark">Зробіть замовлення</span>
+    <h2>Готові обрати свою особливу вишивку?</h2>
+    <p>Перегляньте готову колекцію або розкажіть нам про власну ідею — створимо унікальний виріб спеціально для вас!</p>
+    <div class="cta-buttons">
+        <a href="/catalog" class="btn btn-primary btn-lg">Переглянути каталог <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/product/<%= typeof customProductId !== 'undefined' ? customProductId : '68060e0fe39ed348e8785150' %>" class="btn btn-dark-ghost btn-lg">Своя вишивка <i class="fa-solid fa-wand-magic-sparkles"></i></a>
+    </div>
+</div>
             </div>
         </section>
 
@@ -476,7 +450,7 @@
     <%- include('partials/footer') %>
 
     <script src="/dist/main.bundle.js?v=<%= appVersion %>" defer></script>
-    <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script>
+    <script src="/vendor/aos/aos.js" defer></script>
     <script src="https://unpkg.com/zdog@1/dist/zdog.dist.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
@@ -568,6 +542,17 @@
                         onEnterBack: () => updateNav(index)
                     });
                 });
+
+                stepNavItems.forEach((nav, index) => {
+    nav.style.cursor = 'pointer';
+    nav.addEventListener('click', () => {
+        const targetEl = stepContents[index];
+        if (targetEl) {
+            const top = targetEl.getBoundingClientRect().top + window.scrollY - 110;
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+    });
+});
             }
         }
     });

@@ -1,39 +1,28 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Політика Конфіденційності - Вузлик до вузлика</title>
-    <meta name="description" content="Політика конфіденційності майстерні Вузлик до вузлика. Як ми збираємо, використовуємо та захищаємо ваші персональні дані.">
-    <meta name="robots" content="index, follow">
-
-    <link rel="icon" type="image/png" href="/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <link rel="preload" href="/fonts/roboto-v47-cyrillic_latin-regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/montserrat-v29-cyrillic_latin-700.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="stylesheet" href="/css/common.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="/css/legal-page.css?v=<%= appVersion %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <%
+        const _pageTitle = typeof pageTitle !== 'undefined' ? pageTitle : "Політика Конфіденційності — Вузлик до вузлика";
+        const _pageDescription = typeof pageDescription !== 'undefined' ? pageDescription : "Політика конфіденційності майстерні Вузлик до вузлика. Як ми збираємо, використовуємо та захищаємо ваші персональні дані.";
+        const _baseUrl = (typeof baseUrl === 'string' && baseUrl) ? baseUrl : 'https://vuzlyk.com';
+        const _canonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : (_baseUrl + '/privacy-policy');
+        const _datePublished = typeof datePublished !== 'undefined' ? datePublished : "2025-04-21";
+        const _dateModified = typeof dateModified !== 'undefined' ? dateModified : "2025-04-21";
+    %>
+    <%- include('partials/head', { head: {
+        title: (_pageTitle),
+        description: (_pageDescription),
+        robots: "index, follow",
+        canonical: (_canonicalUrl),
+        styles: ['/css/legal-page.css']
+    } }) %>
 
     <script type="application/ld+json">
 <%
-  const _pageTitle = typeof pageTitle !== 'undefined' ? pageTitle : "Політика Конфіденційності - Вузлик до вузлика";
-  const _pageDescription = typeof pageDescription !== 'undefined' ? pageDescription : "Політика конфіденційності майстерні Вузлик до вузлика. Як ми збираємо, використовуємо та захищаємо ваші персональні дані.";
-  const _canonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : ( (typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com') + '/privacy-policy');
-  const _baseUrl = typeof baseUrl === 'string' ? baseUrl : 'https://vuzlyk.com';
-  const _datePublished = typeof datePublished !== 'undefined' ? datePublished : "2025-04-21"; 
-  const _dateModified = typeof dateModified !== 'undefined' ? dateModified : "2025-04-21";   
-
   const graph = [
     {
-      "@type": "WebPage", 
-      "@id": _canonicalUrl, 
+      "@type": "WebPage",
+      "@id": _canonicalUrl,
       "url": _canonicalUrl,
       "name": _pageTitle,
       "description": _pageDescription,
@@ -44,7 +33,7 @@
       "author": { "@id": _baseUrl + "/#organization" },
       "isPartOf": {
         "@type": "WebSite",
-        "@id": _baseUrl + "/#website", 
+        "@id": _baseUrl + "/#website",
         "url": _baseUrl + "/",
         "name": "Вузлик до вузлика",
         "publisher": { "@id": _baseUrl + "/#organization" }
@@ -69,20 +58,36 @@
 
     <main class="legal-page-main">
         <div class="container">
+            <nav class="legal-breadcrumbs" aria-label="Хлібні крихти">
+                <a href="/">Головна</a>
+                <span>/</span>
+                <span aria-current="page">Політика Конфіденційності</span>
+            </nav>
+
             <div class="legal-header text-center">
                 <span class="section-eyebrow">Офіційні документи</span>
                 <h1 class="page-title">Політика Конфіденційності</h1>
-                <p class="last-updated">Дата останнього оновлення: 21 квітня 2025</p>
+                <p class="last-updated">Дата останнього оновлення: <time datetime="<%= _dateModified %>">21 квітня 2025</time></p>
             </div>
 
+            <nav class="legal-toc" aria-label="Зміст документа">
+                <a href="#priv-1">1. Загальні</a>
+                <a href="#priv-2">2. Які дані збираємо</a>
+                <a href="#priv-3">3. Використання</a>
+                <a href="#priv-4">4. Передача третім особам</a>
+                <a href="#priv-5">5. Захист даних</a>
+                <a href="#priv-6">6. Ваші права</a>
+                <a href="#priv-8">8. Контакти</a>
+            </nav>
+
             <div class="legal-card">
-                <section>
+                <section id="priv-1">
                     <h2>1. Загальні положення</h2>
                     <p>Ця Політика конфіденційності описує, як Майстерня «Вузлик до вузлика» (далі – «ми», «нас» або «наш»), що керується ФОП Юрченко Валентина Петрівна, збирає, використовує та захищає вашу особисту інформацію, коли ви відвідуєте наш веб-сайт <a href="https://vuzlyk.com">https://vuzlyk.com</a> (далі – «Сайт») та користуєтеся нашими послугами.</p>
                     <p>Ми прагнемо захищати вашу конфіденційність. Використовуючи наш Сайт, ви погоджуєтесь на збір та використання інформації відповідно до цієї політики.</p>
                 </section>
 
-                <section>
+                <section id="priv-2">
                     <h2>2. Яку інформацію ми збираємо</h2>
                     <p>Ми можемо збирати наступні типи інформації:</p>
                     <ul>
@@ -95,7 +100,7 @@
                     </ul>
                 </section>
 
-                <section>
+                <section id="priv-3">
                     <h2>3. Як ми використовуємо вашу інформацію</h2>
                     <p>Зібрана інформація використовується для таких цілей:</p>
                     <ul>
@@ -108,7 +113,7 @@
                     </ul>
                 </section>
 
-                <section>
+                <section id="priv-4">
                     <h2>4. Передача даних третім особам</h2>
                     <p>Ми не продаємо і не передаємо вашу особисту інформацію третім особам, за винятком:</p>
                     <ul>
@@ -123,29 +128,34 @@
                     </ul>
                 </section>
 
-                <section>
+                <section id="priv-5">
                     <h2>5. Зберігання та захист даних</h2>
                     <p>Ми вживаємо розумних технічних та організаційних заходів для захисту вашої особистої інформації від несанкціонованого доступу, зміни, розкриття або знищення.</p>
                     <p>Ваші дані зберігаються протягом терміну, необхідного для виконання цілей, зазначених у цій політиці, або відповідно до вимог законодавства.</p>
                 </section>
 
-                <section>
+                <section id="priv-6">
                     <h2>6. Ваші права</h2>
                     <p>Ви маєте право на доступ, виправлення або видалення вашої особистої інформації, яку ми зберігаємо. Для реалізації цих прав, будь ласка, зв'яжіться з нами за контактами, вказаними нижче. Зареєстровані користувачі можуть переглядати та змінювати частину своїх даних в особистому кабінеті.</p>
                 </section>
 
-                <section>
+                <section id="priv-7">
                     <h2>7. Зміни до Політики Конфіденційності</h2>
                     <p>Ми можемо час від часу оновлювати цю Політику Конфіденційності. Нова версія буде опублікована на цій сторінці із зазначенням дати останнього оновлення. Рекомендуємо періодично переглядати цю сторінку.</p>
                 </section>
 
-                <section>
+                <section id="priv-8">
                     <h2>8. Контактна інформація</h2>
                     <p>Якщо у вас є питання щодо цієї Політики Конфіденційності, будь ласка, зв'яжіться з нами:</p>
                     <p>Телефон: <a href="tel:+380632840321">+380 63 284 03 21</a></p>
                     <p>Email: <a href="mailto:info@vuzlyk.com">info@vuzlyk.com</a></p>
                     <p>ФОП Юрченко Валентина Петрівна</p>
                 </section>
+            </div>
+
+            <div class="legal-footer-nav">
+                <a href="/terms" class="btn btn-secondary">Умови Обслуговування <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="/contacts" class="btn btn-tertiary">Задати питання</a>
             </div>
         </div>
     </main>

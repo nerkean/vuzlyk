@@ -1,4 +1,5 @@
 .env
 node_modules/
 dist/
+# Збірка (npm run build) створюється на Render під час деплою — у git не потрібна
 public/dist/
